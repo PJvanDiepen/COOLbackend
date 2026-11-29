@@ -46,7 +46,7 @@ In het registratie formulier
  */
 (async function() {
     await init();
-    await html.menu(zyq.gebruiker.mutatieRechten, []);
+    html.menu(zyq.gebruiker.mutatieRechten, []);
     await selecteerRatingMaand(maand);
     await zoekPersoon();
     html.id("formulier").addEventListener("submit", async function (event) {

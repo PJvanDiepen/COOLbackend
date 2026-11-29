@@ -145,7 +145,7 @@ const indelenFun = [
     if (rangnummers) {
         deelnemersLijst(r, html.id("lijst"));
     }
-    await html.menu(zyq.gebruiker.mutatieRechten,
+    html.menu(zyq.gebruiker.mutatieRechten,
         [db.WEDSTRIJDLEIDER, "indeling definitief maken", async function () {
         const planning = {seizoen: o_o_o.seizoen, teamCode: o_o_o.competitie, rondeNummer: rondeNummer};
             let mutaties = 0;

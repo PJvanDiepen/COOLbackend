@@ -22,7 +22,7 @@ const knsbWijzigen = html.params.get("knsb") === "wijzigen";
         `${o_o_o.vereniging}${html.SCHEIDING}${db.seizoenVoluit(o_o_o)}`;
     const persoon = await zyq.serverFetch(`/${o_o_o.club}/${o_o_o.seizoen}/persoon/${lidNummer}`);
     const septemberRating = await ratingLezen();
-    await html.menu(zyq.gebruiker.mutatieRechten, [db.BEHEERDER, "wijzig KNSB gegevens (let op!)", function () {
+    html.menu(zyq.gebruiker.mutatieRechten, [db.BEHEERDER, "wijzig KNSB gegevens (let op!)", function () {
             html.zelfdePagina(`lid=${lidNummer}&knsb=wijzigen`);
         }],
         [db.BEHEERDER, `${persoon.naam} verwijderen`, async function () {

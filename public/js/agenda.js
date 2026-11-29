@@ -18,7 +18,7 @@ import * as zyq from "./zyq.js";
     const persoon = await zyq.serverFetch(`/${o_o_o.club}/${o_o_o.seizoen}/persoon/${andereGebruiker}`);
     html.id("kop").append(`Agenda${html.SCHEIDING}${persoon.naam}`);
     html.id("aanmelden").append(html.naarPagina(`lid.html?lid=${andereGebruiker}`,"Aanmelden voor competities"));
-    await html.menu(zyq.gebruiker.mutatieRechten,[]);
+    html.menu(zyq.gebruiker.mutatieRechten,[]);
     await agenda(persoon.knsbNummer, html.id("wedstrijden"), html.id("informeer"));
 })();
 
@@ -41,7 +41,7 @@ import * as zyq from "./zyq.js";
     en partij = EXTERN_UIT of EXTERN_THUIS.
 
  */
-async function agenda(knsbNummer, lijst, informeer) {
+async function agenda(knsbNummer, lijst) {
     const gewijzigd = await agendaMutatie(knsbNummer);
     let wedstrijden = await agendaLezen(knsbNummer);
     if (await agendaAanvullen(knsbNummer, wedstrijden)) {

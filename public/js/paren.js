@@ -52,7 +52,7 @@ const zwartSpeler = Number(html.params.get("zwart"));
     const witKnop = await spelerSelecteren(bordNummer,true, spelers);
     const zwartKnop = await spelerSelecteren(bordNummer, false, spelers);
     partijen.append(html.rij(bordNummer, witKnop, zwartKnop, ""));
-    await html.menu(zyq.gebruiker.mutatieRechten,[]);
+    html.menu(zyq.gebruiker.mutatieRechten,[]);
 })();
 
 async function eventueelVerwijderen(paar) {

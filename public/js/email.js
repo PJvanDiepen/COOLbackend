@@ -10,7 +10,7 @@ import { o_o_o, init } from "./o_o_o.js";
 
 (async function() {
     await init();
-    await html.menu(zyq.gebruiker.mutatieRechten,[]);
+    html.menu(zyq.gebruiker.mutatieRechten,[]);
     gebruikerTekst(html.id("emailAan"), html.id("naamAan"), html.id("activeer"));
 })();
 

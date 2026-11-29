@@ -32,7 +32,7 @@ const teamLeiders = new Map([ // TODO synchroniseren met server
 
 (async function() {
     await init();
-    await html.menu(zyq.gebruiker.mutatieRechten,[]);
+    html.menu(zyq.gebruiker.mutatieRechten,[]);
     const teams = (await zyq.serverFetch(`/${o_o_o.club}/${o_o_o.seizoen}/teams`)).filter(function (team) {
         return db.isTeam(team);
     });

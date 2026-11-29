@@ -16,7 +16,7 @@ import * as zyq from "./zyq.js";
     await init();
     competitieTitel();
     const rondeNummer = Number(html.params.get("ronde")) || o_o_o.vorigeRonde || 1;
-    await html.menu(zyq.gebruiker.mutatieRechten,[]);
+    html.menu(zyq.gebruiker.mutatieRechten,[]);
     html.id("kop").textContent =
         `${db.seizoenVoluit(o_o_o)}${html.SCHEIDING}rondenlijst na ronde ${rondeNummer}`;
     const lijst = html.id("lijst");

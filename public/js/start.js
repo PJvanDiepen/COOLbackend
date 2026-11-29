@@ -3,7 +3,7 @@
 
 import * as db from "./db.js";
 import * as html from "./html.js";
-import { o_o_o, init, vorigeRonde, volgendeRonde, laatsteRonde } from "./o_o_o.js";
+import { o_o_o, init, vorigeRonde, volgendeRonde } from "./o_o_o.js";
 
 import * as zyq from "./zyq.js";
 
@@ -54,7 +54,7 @@ import * as zyq from "./zyq.js";
     await competitieSelecteren();
 })();
 
-function seizoenSelecteren(teamCode) {
+function seizoenSelecteren() {
     const seizoenenSelectie = [];
     for (const seizoen of db.tak(o_o_o.club).seizoen) {
         seizoenenSelectie.push([seizoen.seizoen, seizoen.seizoenTekst]);

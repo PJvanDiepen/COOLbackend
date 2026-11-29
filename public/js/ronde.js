@@ -102,8 +102,8 @@ function eenUitslag(uitslagen, knsbNummer) {
         if (uitslag.knsbNummer === knsbNummer || uitslag.tegenstanderNummer.knsbNummer === knsbNummer) {
             return uitslag;
         }
-        return uitslagen[0];
     }
+    return uitslagen[0];
 }
 
 function resultaatRevanche(resultaat) {

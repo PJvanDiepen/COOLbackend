@@ -14,7 +14,7 @@ TODO mutaties met verwijderen
 
 (async function() {
     await init();
-    await html.menu(zyq.gebruiker.mutatieRechten,
+    html.menu(zyq.gebruiker.mutatieRechten,
         [db.ONTWIKKElAAR, `backup gebruikers` , async function () {
             zyq.backupSQL("gebruiker", await zyq.serverFetch(
                 `/${zyq.uuidToken}/backup/gebruikers`));

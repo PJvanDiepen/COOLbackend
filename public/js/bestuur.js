@@ -15,7 +15,7 @@ const ratinglijstMaandJaarInvullen = new Map([]); // [naam CSV-bestand, [maand, 
 (async function() {
     await init();
     const personen = await zyq.serverFetch(`/${o_o_o.club}/${o_o_o.seizoen}/personen`);
-    await html.menu(zyq.gebruiker.mutatieRechten,
+    html.menu(zyq.gebruiker.mutatieRechten,
         [db.ONTWIKKElAAR, "speler conversie", async function() {
             let mutaties = 0;
             const jaar = 2000 + Number(o_o_o.seizoen.substring(0, 2));

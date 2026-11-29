@@ -1246,11 +1246,11 @@ insert into uitslag (clubCode, seizoen, teamCode, rondeNummer, bordNummer, knsbN
 (0, "2627", "int", 11, 16, 8485059, "i", "w", 208, "1", "", '2026-11-10', "int"),
 (0, "2627", "int", 11, 16, 208, "i", "z", 8485059, "0", "", '2026-11-10', "int");
 
--- ronde 12 TODO local
+-- ronde 12
 set @seizoen = "2627";
 set @team = "int";
 set @ronde = 12;
-select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde order by partij, bordNummer, witZwart;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 
 insert into uitslag (clubCode, seizoen, teamCode, rondeNummer, bordNummer, knsbNummer, partij, witZwart, tegenstanderNummer, resultaat, resultaten, datum, competitie) values
@@ -1337,161 +1337,329 @@ insert into uitslag (clubCode, seizoen, teamCode, rondeNummer, bordNummer, knsbN
 set @seizoen = "2627";
 set @team = "int";
 set @ronde = 13;
-select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde order by partij, bordNummer, witZwart;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 
--- ronde 14
+insert into uitslag (clubCode, seizoen, teamCode, rondeNummer, bordNummer, knsbNummer, partij, witZwart, tegenstanderNummer, resultaat, resultaten, datum, competitie) values
+(0, "2627", "int", 13, 0, 206, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 207, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 208, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 6207520, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 6420557, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 6565801, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 6951362, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 7101193, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 7129991, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 7210137, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 7269900, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 7386060, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 7504310, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 7535396, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 7582102, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 7649213, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 7657342, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 7665834, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 7707832, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 7758014, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 7824674, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 7904589, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 7926259, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 8073978, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 8112654, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 8182416, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 8276752, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 8335415, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 8358966, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 8372881, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 8472530, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 8484443, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 8485059, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 8587337, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 8750093, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 8882038, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 8915346, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 8931098, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 9023234, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 9040801, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 9056674, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 9077651, "a", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 5968611, "e", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 7321534, "e", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 7428960, "e", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 7443172, "e", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 7519930, "e", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 7970094, "e", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 8096242, "e", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 0, 8539135, "e", "", 0, "", "", '2026-11-24', "int"),
+(0, "2627", "int", 13, 1, 9164639, "i", "w", 8350738, "1", "1", '2026-11-24', "int"),
+(0, "2627", "int", 13, 1, 8350738, "i", "z", 9164639, "0", "0", '2026-11-24', "int"),
+(0, "2627", "int", 13, 2, 8950876, "i", "w", 9102896, "0", "0", '2026-11-24', "int"),
+(0, "2627", "int", 13, 2, 9102896, "i", "z", 8950876, "1", "1", '2026-11-24', "int"),
+(0, "2627", "int", 13, 3, 7613166, "i", "w", 7099950, "1", "1", '2026-11-24', "int"),
+(0, "2627", "int", 13, 3, 7099950, "i", "z", 7613166, "0", "0", '2026-11-24', "int"),
+(0, "2627", "int", 13, 4, 7546506, "i", "w", 7282033, "1", "1", '2026-11-24', "int"),
+(0, "2627", "int", 13, 4, 7282033, "i", "z", 7546506, "0", "0", '2026-11-24', "int"),
+(0, "2627", "int", 13, 5, 6572511, "i", "w", 6214153, "1", "1", '2026-11-24', "int"),
+(0, "2627", "int", 13, 5, 6214153, "i", "z", 6572511, "0", "0", '2026-11-24', "int"),
+(0, "2627", "int", 13, 6, 7529522, "i", "w", 6930957, "0", "0", '2026-11-24', "int"),
+(0, "2627", "int", 13, 6, 6930957, "i", "z", 7529522, "1", "1", '2026-11-24', "int"),
+(0, "2627", "int", 13, 7, 7292043, "i", "w", 6212404, "1", "1", '2026-11-24', "int"),
+(0, "2627", "int", 13, 7, 6212404, "i", "z", 7292043, "0", "0", '2026-11-24', "int"),
+(0, "2627", "int", 13, 8, 7399469, "i", "w", 7731812, "1", "1", '2026-11-24', "int"),
+(0, "2627", "int", 13, 8, 7731812, "i", "z", 7399469, "0", "0", '2026-11-24', "int"),
+(0, "2627", "int", 13, 9, 8291877, "i", "w", 7544438, "0", "0", '2026-11-24', "int"),
+(0, "2627", "int", 13, 9, 7544438, "i", "z", 8291877, "1", "1", '2026-11-24', "int"),
+(0, "2627", "int", 13, 10, 7084022, "i", "w", 7699010, "1", "1", '2026-11-24', "int"),
+(0, "2627", "int", 13, 10, 7699010, "i", "z", 7084022, "0", "0", '2026-11-24', "int"),
+(0, "2627", "int", 13, 11, 8224502, "i", "w", 7419621, "0", "0", '2026-11-24', "int"),
+(0, "2627", "int", 13, 11, 7419621, "i", "z", 8224502, "1", "1", '2026-11-24', "int"),
+(0, "2627", "int", 13, 12, 199, "i", "w", 7518203, "1", "1", '2026-11-24', "int"),
+(0, "2627", "int", 13, 12, 7518203, "i", "z", 199, "0", "0", '2026-11-24', "int"),
+(0, "2627", "int", 13, 13, 9176024, "i", "w", 8243312, "0", "0", '2026-11-24', "int"),
+(0, "2627", "int", 13, 13, 8243312, "i", "z", 9176024, "1", "1", '2026-11-24', "int"),
+(0, "2627", "int", 13, 14, 121, "i", "w", 9175353, "1", "1", '2026-11-24', "int"),
+(0, "2627", "int", 13, 14, 9175353, "i", "z", 121, "0", "0", '2026-11-24', "int");
+
+-- ronde 14 TODO local
 set @seizoen = "2627";
 set @team = "int";
 set @ronde = 14;
-select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde order by partij, bordNummer, witZwart;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+
+insert into uitslag (clubCode, seizoen, teamCode, rondeNummer, bordNummer, knsbNummer, partij, witZwart, tegenstanderNummer, resultaat, resultaten, datum, competitie) values
+(0, "2627", "int", 14, 0, 6214153, "m", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 6951362, "m", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7099950, "m", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7101193, "m", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7282033, "m", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7292043, "m", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7321534, "m", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7386060, "m", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7399469, "m", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7443172, "m", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7649213, "m", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7699010, "m", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7731812, "m", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 8224502, "m", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 8243312, "m", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 8350738, "m", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 9102896, "m", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 9164639, "m", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 9175353, "m", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 121, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 199, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 206, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 207, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 208, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 5968611, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 6207520, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 6212404, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 6420557, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 6565801, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 6572511, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 6930957, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7084022, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7129991, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7210137, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7269900, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7419621, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7428960, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7504310, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7518203, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7519930, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7529522, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7535396, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7544438, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7546506, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7582102, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7613166, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7657342, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7665834, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7707832, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7758014, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7824674, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7904589, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7926259, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 7970094, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 8073978, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 8096242, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 8112654, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 8182416, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 8276752, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 8291877, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 8335415, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 8358966, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 8372881, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 8472530, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 8484443, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 8485059, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 8539135, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 8587337, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 8750093, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 8882038, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 8915346, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 8931098, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 8950876, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 9023234, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 9040801, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 9056674, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 9077651, "n", "", 0, "", "", '2026-12-01', "int"),
+(0, "2627", "int", 14, 0, 9176024, "n", "", 0, "", "", '2026-12-01', "int");
 
 -- ronde 15
 set @seizoen = "2627";
 set @team = "int";
 set @ronde = 15;
-select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde order by partij, bordNummer, witZwart;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 
 -- ronde 16
 set @seizoen = "2627";
 set @team = "int";
 set @ronde = 16;
-select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde order by partij, bordNummer, witZwart;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 
 -- ronde 17
 set @seizoen = "2627";
 set @team = "int";
 set @ronde = 17;
-select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde order by partij, bordNummer, witZwart;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 
 -- ronde 18
 set @seizoen = "2627";
 set @team = "int";
 set @ronde = 18;
-select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde order by partij, bordNummer, witZwart;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 
 -- ronde 19
 set @seizoen = "2627";
 set @team = "int";
 set @ronde = 19;
-select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde order by partij, bordNummer, witZwart;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 
 -- ronde 20
 set @seizoen = "2627";
 set @team = "int";
 set @ronde = 20;
-select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde order by partij, bordNummer, witZwart;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 
 -- ronde 21
 set @seizoen = "2627";
 set @team = "int";
 set @ronde = 21;
-select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde order by partij, bordNummer, witZwart;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 
 -- ronde 22
 set @seizoen = "2627";
 set @team = "int";
 set @ronde = 22;
-select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde order by partij, bordNummer, witZwart;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 
 -- ronde 23
 set @seizoen = "2627";
 set @team = "int";
 set @ronde = 23;
-select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde order by partij, bordNummer, witZwart;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 
 -- ronde 24
 set @seizoen = "2627";
 set @team = "int";
 set @ronde = 24;
-select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde order by partij, bordNummer, witZwart;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 
 -- ronde 25
 set @seizoen = "2627";
 set @team = "int";
 set @ronde = 25;
-select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde order by partij, bordNummer, witZwart;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 
 -- ronde 26
 set @seizoen = "2627";
 set @team = "int";
 set @ronde = 26;
-select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde order by partij, bordNummer, witZwart;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 
 -- ronde 27
 set @seizoen = "2627";
 set @team = "int";
 set @ronde = 27;
-select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde order by partij, bordNummer, witZwart;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 
 -- ronde 28
 set @seizoen = "2627";
 set @team = "int";
 set @ronde = 28;
-select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde order by partij, bordNummer, witZwart;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 
 -- ronde 29
 set @seizoen = "2627";
 set @team = "int";
 set @ronde = 29;
-select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde order by partij, bordNummer, witZwart;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 
 -- ronde 30
 set @seizoen = "2627";
 set @team = "int";
 set @ronde = 30;
-select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde order by partij, bordNummer, witZwart;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 
 -- ronde 31
 set @seizoen = "2627";
 set @team = "int";
 set @ronde = 31;
-select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde order by partij, bordNummer, witZwart;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 
 -- ronde 32
 set @seizoen = "2627";
 set @team = "int";
 set @ronde = 32;
-select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde order by partij, bordNummer, witZwart;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 
 -- ronde 33
 set @seizoen = "2627";
 set @team = "int";
 set @ronde = 33;
-select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde order by partij, bordNummer, witZwart;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 
 -- Waagtoren KNSB beker
 set @seizoen = "2627";
 set @team = "kbe";
-set @ronde = 1;
+set @ronde = 2;
 select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+
+select * from ronde where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+update ronde set datum = '2026-11-24' where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+update uitslag set datum = '2026-11-24' where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 
 insert into uitslag (clubCode, seizoen, teamCode, rondeNummer, bordNummer, knsbNummer, partij, witZwart, tegenstanderNummer, resultaat, resultaten, datum, competitie) values
 (0, "2627", "kbe", 1, 1, 7970094, "e", "z", 0, "1", "1", '2026-11-01', "int"),
 (0, "2627", "kbe", 1, 2, 7657342, "e", "w", 0, "½", "½", '2026-11-01', "int"),
 (0, "2627", "kbe", 1, 3, 7428960, "e", "z", 0, "1", "1", '2026-11-01', "int"),
-(0, "2627", "kbe", 1, 4, 8096242, "e", "w", 0, "0", "0", '2026-11-01', "int");
+(0, "2627", "kbe", 1, 4, 8096242, "e", "w", 0, "0", "0", '2026-11-01', "int"),
+(0, "2627", "kbe", 2, 1, 7970094, "e", "z", 0, "1", "1", '2026-11-24', "int"),
+(0, "2627", "kbe", 2, 2, 7428960, "e", "w", 0, "1", "1", '2026-11-24', "int"),
+(0, "2627", "kbe", 2, 3, 5968611, "e", "z", 0, "1", "1", '2026-11-24', "int"),
+(0, "2627", "kbe", 2, 4, 8096242, "e", "w", 0, "1", "1", '2026-11-24', "int");
 
 -- Waagtoren 1 TODO
 set @seizoen = "2627";
@@ -1719,19 +1887,15 @@ insert into uitslag (clubCode, seizoen, teamCode, rondeNummer, bordNummer, knsbN
 -- Waagtoren NHSB beker brons
 set @seizoen = "2627";
 set @team = "nbb";
-set @ronde = 2;
+set @ronde = 1;
 select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 
-insert into uitslag (clubCode, seizoen, teamCode, rondeNummer, bordNummer, knsbNummer, partij, witZwart, tegenstanderNummer, resultaat, datum, competitie) values
-(0,"2526","nbb",1,1,8276752,"e","w",0,"½",'2025-11-14',"int"),
-(0,"2526","nbb",1,2,8182416,"e","z",0,"1",'2025-11-14',"int"),
-(0,"2526","nbb",1,3,8485059,"e","w",0,"0",'2025-11-14',"int"),
-(0,"2526","nbb",1,4,7321534,"e","z",0,"1",'2025-11-14',"int"),
-(0,"2526","nbb",2,1,8276752,"e","w",0,"0",'2026-02-10',"int"),
-(0,"2526","nbb",2,2,8182416,"e","z",0,"½",'2026-02-10',"int"),
-(0,"2526","nbb",2,3,7101193,"e","w",0,"1",'2026-02-10',"int"),
-(0,"2526","nbb",2,4,7321534,"e","z",0,"½",'2026-02-10',"int");
+insert into uitslag (clubCode, seizoen, teamCode, rondeNummer, bordNummer, knsbNummer, partij, witZwart, tegenstanderNummer, resultaat, resultaten, datum, competitie) values
+(0, "2627", "nbb", 1, 1, 8539135, "e", "z", 0, "½", "½", '2026-11-24', "int"),
+(0, "2627", "nbb", 1, 2, 7443172, "e", "w", 0, "1", "1", '2026-11-24', "int"),
+(0, "2627", "nbb", 1, 3, 7519930, "e", "z", 0, "1", "1", '2026-11-24', "int"),
+(0, "2627", "nbb", 1, 4, 7321534, "e", "w", 0, "1", "1", '2026-11-24', "int");
 
 -- Waagtoren n1 TODO
 set @seizoen = "2627";

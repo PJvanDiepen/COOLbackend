@@ -38,4 +38,10 @@ Uitleg over hard reload in browsers.
 4. Misleidend of ontbrekend commentaar.
 5. Verkeerde namen voor variabelen of functies.
 
-   
+# JavScript stijl
+
+- anonymous function niet als (parameters) => ... maar voluit als function (parameters) { return ...; } 
+- function altijd top level en niet genest
+- factories (functions that return functions) in combinatie met closures in plaats van classes (How JavaScript Works 17)
+- MAGIC_NUMBER (zoals in Java)
+- i, j, k, ... (zoals in FORTRAN)

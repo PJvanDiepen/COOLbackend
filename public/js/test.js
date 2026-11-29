@@ -7,7 +7,7 @@ import * as zyq from "./zyq.js";
 
 (async function() {
     await init();
-    await html.menu(zyq.gebruiker.mutatieRechten,[]);
+    html.menu(zyq.gebruiker.mutatieRechten,[]);
     const apiLijst = await zyq.serverFetch(`/api`);
     const lijst = html.id("lijst");
     for (const apiCall of apiLijst) {
