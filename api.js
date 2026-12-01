@@ -1117,46 +1117,15 @@ Frontend: o_o_o.js
         const gebruiker = await gebruikerRechten(ctx.params.uuid);
         let aantal = 0;
         if (gebruiker.juisteRechten(db.BESTUUR) || gebruiker.eigenTeam(db.TEAMLEIDER, ctx.params.team)) {
-            let partij = ctx.params.partij;
-            if (partij === db.EXTERN_THUIS || partij === db.EXTERN_UIT) {
-                const uitslagen = await Uitslag.query()
+            if (ctx.params.partij === db.EXTERN_THUIS || ctx.params.partij === db.EXTERN_UIT) {
+                const meedoen = magInvallen(ctx.params.speler, ctx.params.team, ctx.params.datum,
+                    await Uitslag.query()
                     .select("teamCode", "partij", "datum")
                     .where("clubCode", ctx.params.club)
                     .where("seizoen", ctx.params.seizoen)
-                    .whereIn("teamCode", ctx.params.team.substring(0,1) === "n"
-                        ? ["int", "n1","n2", "n3", "n4", "n5", "n6", "nv1", "nv2"] // TODO NHSB niet hardcoded
-                        : ["1","2", "3", "4", "5", "6"]) // TODO KNSB niet hardcoded
                     .where("knsbNummer", ctx.params.speler)
                     .where("datum", "<=", ctx.params.datum)
-                    .orderBy([{column: "teamCode", order: "desc"}, {column: "rondeNummer", order: "desc"}]);
-                if (uitslagen.length > 0) {
-                    const laagsteTeam = uitslagen[0].teamCode;
-                    let invallenVoorHogerTeam = 0;
-                    for (const uitslag of uitslagen) {
-                        if (uitslag.partij !== db.NIET_MEEDOEN
-                            && uitslag.teamCode !== db.INTERNE_COMPETITIE
-                            && uitslag.teamCode < laagsteTeam) {
-                            invallenVoorHogerTeam++;
-                        }
-                        const datum = datumAmsterdam(uitslag.datum);
-                        if (uitslag.teamCode !== ctx.params.team
-                            && uitslag.partij !== db.NIET_MEEDOEN
-                            && datum === ctx.params.datum
-                        ) {
-                            partij = db.NIET_MEEDOEN;
-                            console.log(`${ctx.params.speler} speelt op ${datum} al bij team ${uitslag.teamCode}`);
-                        }
-                    }
-                    /*
-                    Zie reglement KNSB artikel 12.4 en NHSB artikel 19.2
-                    (in poule met minder dan 7 teams niet meer dan 2 x invallen bij hoger team)
-                     */
-                    if (invallenVoorHogerTeam >= 3) {
-                        partij = db.NIET_MEEDOEN;
-                        console.log(`${ctx.params.speler} was ${invallenVoorHogerTeam} keer invaller ` +
-                            `in hoger team dan team ${laagsteTeam}`);
-                    }
-                }
+                    .orderBy("datum", "desc")); // vanaf laatste datum
                 if (await Uitslag.query().insert({
                     clubCode: ctx.params.club,
                     seizoen: ctx.params.seizoen,
@@ -1164,14 +1133,14 @@ Frontend: o_o_o.js
                     rondeNummer: ctx.params.ronde,
                     bordNummer: 0,
                     knsbNummer: ctx.params.speler,
-                    partij: partij,
+                    partij: meedoen ? ctx.params.partij : db.NIET_MEEDOEN,
                     witZwart: "",
                     tegenstanderNummer: 0,
                     resultaat: "",
                     resultaten: "",
                     datum: ctx.params.datum,
                     competitie: ctx.params.competitie
-                } )) {
+                })) {
                     aantal = 1;
                     await mutatie(gebruiker, ctx, aantal, db.OPNIEUW_INDELEN);
                 }
@@ -1819,6 +1788,73 @@ async function gebruikerRechten(uuid) {
     return Object.freeze({dader, juisteRechten, eigenData, eigenTeam});
 }
 
+/**
+ * Controleer of de speler die is gevraagd magInvallen voor deze wedstrijd.
+ *
+ * @param speler die is gevraagd als invaller
+ * @param team van het team waar de speler eventueel magInvallen
+ * @param datum van de wedstrijd
+ * @param uitslagen van wedstrijden van de speler vanaf datum
+ * @returns {boolean} indien speler magInvallen
+ */
+function magInvallen(speler, team, datum, uitslagen) {
+    if (uitslagen.length) {
+        let i = 0; // andere wedstrijd op dezelfde datum?
+        while (i < uitslagen.length && datumAmsterdam(uitslagen[i].datum) === datum) {
+            if (uitslagen[i].partij !== db.NIET_MEEDOEN && uitslagen[i].teamCode !== team) {
+                nietInvallen(speler, team, datum,
+                    `want speelt al bij team ${uitslagen[i].teamCode}`);
+                return false;
+            }
+            i++;
+        }
+        if (team.length > 1 && team.substring(1,2) === "b") { // bekerwedstrijd
+            return true;
+        }
+        const knsbExtern = [];
+        const nhsbExtern = [];
+        while (i < uitslagen.length) {
+            if (uitslagen[i].teamCode.substring(0,1) === "n") {
+                nhsbExtern.push(uitslagen[i]);
+            } else if (uitslagen[i].teamCode !== db.INTERNE_COMPETITIE) {
+                knsbExtern.push(uitslagen[i]);
+            }
+            i++;
+        }
+        let invallenVoorHogerTeam = 0;
+        // TODO volgorde teams uit database
+        if (team.substring(0,1) !== "n") { // "9" invallen in KNSB-team
+            for (const uitslag of knsbExtern) {
+                if (uitslag.teamCode.length < 3 && uitslag.teamCode < team) {
+                    invallenVoorHogerTeam++;
+                }
+            }
+        } else if (team.length === 2) { // "n9" invallen in NHSB-team
+            for (const uitslag of nhsbExtern) {
+                if (uitslag.teamCode.length === 2 && uitslag.teamCode < team) {
+                    invallenVoorHogerTeam++;
+                }
+            }
+        } else { // "nv9" invallen in NHSB-viertal
+            for (const uitslag of nhsbExtern) {
+                if (uitslag.teamCode.length === 2) { // gewoon NHSB-team is hoger dan viertal
+                    invallenVoorHogerTeam++;
+                }
+            }
+        }
+        /*
+        Zie reglement KNSB artikel 12.4 en NHSB artikel 19.2
+        (in poule met minder dan 7 teams niet meer dan 2 x invallen bij hoger team)
+         */
+        if (invallenVoorHogerTeam >= 3) {
+            nietInvallen(speler, team, datum,
+                `want was ${invallenVoorHogerTeam} keer invaller in hoger team`);
+            return false;
+        }
+    }
+    return true;
+}
+
 function datumAmsterdam(value) { // TODO zie issue #60 ISO datum in plaats van Date
     return new Intl.DateTimeFormat("sv-SE", {
         timeZone: "Europe/Amsterdam",
@@ -1826,4 +1862,8 @@ function datumAmsterdam(value) { // TODO zie issue #60 ISO datum in plaats van D
         month: "2-digit",
         day: "2-digit"
     }).format(new Date(value));
+}
+
+function nietInvallen(speler, team, datum, reden) {
+    console.log(`${speler} mag niet invallen bij team ${team} op ${datum}, ${reden}`);
 }
