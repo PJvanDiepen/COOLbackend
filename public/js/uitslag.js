@@ -30,33 +30,39 @@ const speler = Number(html.params.get("wit"));
     if (uitslagen.length === 0) {
         lijst.append(html.rij("nog", "geen", "uitslagen", ""));
     } else {
-        let metWit = true; // speler met wit en tegenstander met zwart
         for (let i = 0; i < resultaten.length; i++) {
-            if (metWit) {
+            if (i % 2 === 0) { // speler met wit en tegenstander met zwart
                 lijst.append(html.rij(
                     i ? "" : uitslag.bordNummer,
                     zyq.naarSpeler({knsbNummer: speler, naam: uitslag.wit}),
                     zyq.naarSpeler({knsbNummer: uitslag.tegenstanderNummer, naam: uitslag.zwart}),
                     db.resultaatInvullen.get(resultaten[i])));
-            } else {
+            } else { // speler met zwart en tegenstander met wit
                 lijst.append(html.rij(
                     "",
                     zyq.naarSpeler({knsbNummer: uitslag.tegenstanderNummer, naam: uitslag.zwart}),
                     zyq.naarSpeler({knsbNummer: speler, naam: uitslag.wit}),
                     resultaatRevanche(resultaten[i])));
             }
-            metWit = !metWit; // speler met zwart en tegenstander met wit
         }
+        /*
+        Bij eerste resultaat heeft speler wit en bij laatste resultaat
+        indien het aantal resultaten is oneven is.
+        De gebruiker kan alleen het laatste resultaat wijzigen.
+        Verder kan de gebruiker het laatste resultaat wissen of een revanche toevoegen,
+        waarbij de speler afwisselend met wit en zwart speelt.
+         */
+        const metWit = resultaten.length % 2 === 1;
         html.id("wit").addEventListener("click", function () {
-            wijzigResultaat(db.WINST);
+            wijzigResultaat(metWit ? db.WINST : db.VERLIES);
         });
         html.id("remise").addEventListener("click", function() {
             wijzigResultaat(db.REMISE);
         });
         html.id("zwart").addEventListener("click", function () {
-            wijzigResultaat(db.VERLIES);
+            wijzigResultaat(metWit ? db.VERLIES : db.WINST);
         });
-        if (resultaten[resultaten.length - 1] === " " || resultaten.length > 5) {
+        if (resultaten[resultaten.length - 1] === " " || resultaten.length >= 2) {
             html.id("revanche").disabled = true; // geen revanche
         } else {
             html.id("revanche").addEventListener("click", function () {
@@ -74,9 +80,11 @@ const speler = Number(html.params.get("wit"));
         });
     }
     html.id("opslaan").addEventListener("click", async function () {
-        // Send the changed results to the server.
-        html.anderePagina(
-            `ronde.html?ronde=${rondeNummer}&wit=${speler}&zwart=${uitslag.tegenstanderNummer}`);
+        const mutaties = await zyq.serverFetch(`/${zyq.uuidToken}/${o_o_o.club}/${o_o_o.seizoen}/${o_o_o.competitie}` +
+            `/${rondeNummer}/${speler}/uitslag/${uitslag.tegenstanderNummer}/${resultaten.join("")}`);
+        if (mutaties) {
+            html.anderePagina(`ronde.html?ronde=${rondeNummer}&wit=${speler}&zwart=${uitslag.tegenstanderNummer}`);
+        }
     });
 })();
 
@@ -88,6 +96,7 @@ function eenUitslag(uitslagen, knsbNummer) {
     }
     return uitslagen[0];
 }
+
 
 function resultaatRevanche(resultaat) {
     return db.resultaatInvullen.get(

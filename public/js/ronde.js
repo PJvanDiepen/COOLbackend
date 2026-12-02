@@ -17,7 +17,19 @@ import * as zyq from "./zyq.js";
     competitieTitel();
     o_o_o.team = o_o_o.competitie;
     const rondeNummer = Number(html.params.get("ronde")) || vorigeRonde() || 1;
-    const mutatie = await uitslagMuteren(rondeNummer);
+    const wit = Number(html.params.get("wit"));
+    const zwart = Number(html.params.get("zwart"));
+    const uitslag = html.params.get("uitslag");
+
+// TODO PvD verplaatsen naar uitslag.js
+    if (wit && zwart && uitslag) {
+        const mutaties = await zyq.serverFetch(
+            `/${zyq.uuidToken}/${o_o_o.club}/${o_o_o.seizoen}/${o_o_o.competitie}/${rondeNummer}/${wit}/uitslag/${zwart}/${uitslag}`);
+        if (!mutaties) {
+            console.log("geen mutaties!");
+        }
+    }
+
     html.menu(zyq.gebruiker.mutatieRechten,[db.BEHEERDER, `ranglijst na ronde ${rondeNummer}`, function() {
             html.anderePagina(`ranglijst.html?ronde=${rondeNummer}`);
         }],
@@ -42,23 +54,12 @@ import * as zyq from "./zyq.js";
             }
         }]);
     await rondeSelecteren(o_o_o.competitie, rondeNummer);
-    await uitslagenRonde(rondeNummer, mutatie, html.id("uitslagen"));
+    await uitslagenRonde(rondeNummer, wit, zwart, html.id("uitslagen"));
     html.id("kop").textContent =
         `Ronde ${rondeNummer}${html.SCHEIDING}${zyq.datumLeesbaar(rondeGegevens(o_o_o.team, rondeNummer))}`;
 })();
 
-async function uitslagMuteren(rondeNummer) {
-    const wit = html.params.get("wit");
-    const zwart = html.params.get("zwart");
-    const uitslag = html.params.get("uitslag");
-    if (wit && zwart && uitslag) {
-        const mutaties = await zyq.serverFetch(
-            `/${zyq.uuidToken}/${o_o_o.club}/${o_o_o.seizoen}/${o_o_o.competitie}/${rondeNummer}/${wit}/uitslag/${zwart}/${uitslag}`);
-    }
-    return {wit: Number(wit), zwart: Number(zwart)};
-}
-
-async function uitslagenRonde(rondeNummer, mutatie, lijst) {
+async function uitslagenRonde(rondeNummer, wit, zwart, lijst) {
     const uitslagen = await zyq.serverFetch(
         `/${o_o_o.club}/${o_o_o.seizoen}/${o_o_o.competitie}/${rondeNummer}/ronde`); // actuele situatie
     if (uitslagen.length === 0) {
@@ -66,7 +67,7 @@ async function uitslagenRonde(rondeNummer, mutatie, lijst) {
     } else {
         for (const uitslag of uitslagen) {
             const partij = resultaatSelecteren(rondeNummer, uitslag);
-            if (uitslag.knsbNummer === mutatie.wit && uitslag.tegenstanderNummer === mutatie.zwart) {
+            if (uitslag.knsbNummer === wit || uitslag.tegenstanderNummer === zwart) {
                 html.verwerkt(partij, true);
             }
             lijst.append(html.rij(

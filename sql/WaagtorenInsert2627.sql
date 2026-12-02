@@ -196,7 +196,7 @@ insert into ronde (clubCode, seizoen, teamCode, rondeNummer, uithuis, tegenstand
 (0, "2627", "n2", 1, "t", "Aris de Heer N1", '2026-09-22'),
 (0, "2627", "n2", 2, "u", "Krommenie N1", '2026-10-06'),
 (0, "2627", "n2", 3, "t", "Schaakmat N1", '2026-11-10'),
-(0, "2627", "n2", 4, "u", "Noordk. Comb. Magnus N1", '2026-12-04'),
+(0, "2627", "n2", 4, "u", "Noordk. Comb. Magnus N1", '2026-12-08'),
 (0, "2627", "n2", 5, "u", "Purmerend N1", '2027-02-04'),
 (0, "2627", "n2", 6, "t", "En Passant N1", '2027-03-20'),
 (0, "2627", "n2", 7, "u", "Volendam N1", '2027-04-08'),
