@@ -12,6 +12,7 @@ import * as zyq from "./zyq.js";
 
     terug naar ronde.html
  */
+const AANTAL_RESULTATEN = 2; // uitslag.resultaten varchar(9) TODO aantal resultaten volgens reglement
 const rondeNummer = Number(html.params.get("ronde"));
 const resultaten = html.params.get("resultaten").split("");
 console.log(resultaten);
@@ -62,7 +63,7 @@ const speler = Number(html.params.get("wit"));
         html.id("zwart").addEventListener("click", function () {
             wijzigResultaat(metWit ? db.VERLIES : db.WINST);
         });
-        if (resultaten[resultaten.length - 1] === " " || resultaten.length >= 2) {
+        if (resultaten[resultaten.length - 1] === " " || resultaten.length >= AANTAL_RESULTATEN) {
             html.id("revanche").disabled = true; // geen revanche
         } else {
             html.id("revanche").addEventListener("click", function () {
@@ -84,7 +85,10 @@ const speler = Number(html.params.get("wit"));
             `/${rondeNummer}/${speler}/uitslag/${uitslag.tegenstanderNummer}/${resultaten.join("")}`);
         if (mutaties) {
             html.anderePagina(`ronde.html?ronde=${rondeNummer}&wit=${speler}&zwart=${uitslag.tegenstanderNummer}`);
+        } else {
+
         }
+
     });
 })();
 

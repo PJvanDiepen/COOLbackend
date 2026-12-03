@@ -1493,44 +1493,43 @@ Frontend: o_o_o.js
 
     Frontend: ronde.js
      */
-    url.get("/:uuid/:club/:seizoen/:competitie/:ronde/:speler/uitslag/:tegenstander/:resultaat", async function (ctx) {
-        const gebruiker = await gebruikerRechten(ctx.params.uuid);
+    url.get("/:uuid/:club/:seizoen/:competitie/:ronde/:speler/uitslag/:tegenstander/:resultaten", async function (ctx) {
         let aantal = 0;
-        const allesWijzigen = gebruiker.juisteRechten(db.WEDSTRIJDLEIDER); // uitslag van andere gebruiker wijzigen
-        if (allesWijzigen ||
-            gebruiker.eigenData(db.GEREGISTREERD, ctx.params.speler) || // eigen uitslag wijzigen
-            gebruiker.eigenData(db.GEREGISTREERD, ctx.params.tegenstander)) {
-            const eigenUitslag = await Uitslag.query()
-                .select("uitslag.resultaat", "uitslag.resultaten")
-                .findById([ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.speler]);
-            if (eigenUitslag.resultaat !== eigenUitslag.resultaten) {
-                console.log(`eigen ${ctx.params.speler} resultaten <> resultaat r${ctx.params.ronde}`);
-            }
-            const tegenstanderUitslag = await Uitslag.query()
-                .select("uitslag.resultaat", "uitslag.resultaten")
-                .findById([ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.tegenstander]);
-            if (tegenstanderUitslag.resultaat !== tegenstanderUitslag.resultaten) {
-                console.log(`tegenstander ${ctx.params.tegenstander} resultaten <> resultaat r${ctx.params.ronde}`);
-            }
-            if (resultaatWijzigen(eigenUitslag.resultaat, tegenstanderUitslag.resultaat, ctx.params.resultaat, allesWijzigen)) {
-                if (await Uitslag.query().findById(
-                    [ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.speler])
-                    .patch({
-                        resultaat: ctx.params.resultaat,
-                        resultaten: ctx.params.resultaat})) {
-                    aantal++;
-                }
-                if (Number(ctx.params.tegenstander) > 0) {
+        const resultatenTegenstander = resultatenZwart(ctx.params.resultaten);
+        if (resultatenTegenstander.length === ctx.params.resultaten.length) { // correcte resultaten
+            const gebruiker = await gebruikerRechten(ctx.params.uuid);
+            if (gebruiker.juisteRechten(db.WEDSTRIJDLEIDER) || // uitslag van andere gebruiker wijzigen
+                gebruiker.eigenData(db.GEREGISTREERD, ctx.params.speler) || // eigen uitslag wijzigen
+                gebruiker.eigenData(db.GEREGISTREERD, ctx.params.tegenstander)) {
+                const wit = await Uitslag.query()
+                    .select("uitslag.knsbNummer", "uitslag.tegenstanderNummer")
+                    .findById([ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.speler]);
+                console.log(wit);
+                const zwart = await Uitslag.query()
+                    .select("uitslag.knsbNummer", "uitslag.tegenstanderNummer")
+                    .findById([ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.tegenstander]);
+                console.log(zwart);
+                if (wit.tegenstanderNummer === zwart.knsbNummer && zwart.tegenstanderNummer === wit.knsbNummer) {
+                    console.log("ok");
+                    if (await Uitslag.query().findById(
+                        [ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.speler])
+                        .patch({
+                            witZwart: db.WIT,
+                            resultaat: ctx.params.resultaten.substring(0,1), // TODO verwijderen
+                            resultaten: ctx.params.resultaten})) {
+                        aantal++;
+                    }
                     if (await Uitslag.query().findById(
                         [ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.tegenstander])
                         .patch({
-                            resultaat: resultaatTegenstander(ctx.params.resultaat),
-                            resultaten: resultaatTegenstander(ctx.params.resultaat)})) {
+                            witZwart: db.ZWART,
+                            resultaat: resultatenTegenstander.substring(0,1), // TODO verwijderen
+                            resultaten: resultatenTegenstander})) {
                         aantal++;
                     }
+                    await mutatie(gebruiker, ctx, aantal, db.NIEUWE_RANGLIJST);
                 }
             }
-            await mutatie(gebruiker, ctx, aantal, db.NIEUWE_RANGLIJST);
         }
         ctx.body = aantal;
     });
@@ -1723,36 +1722,6 @@ async function planningMuteren(uitslag, partij) {
     }
 }
 
-function resultaatCorrect(resultaat) { // TODO naar db.cjs
-    return resultaat === db.REMISE || resultaat === db.WINST || resultaat === db.VERLIES || resultaat === "";
-}
-
-function uitslagCorrect(eigenResultaat, tegenstanderResultaat) { // TODO naar db.cjs
-    return resultaatCorrect(eigenResultaat) && resultaatCorrect(tegenstanderResultaat) &&
-        resultaatTegenstander(eigenResultaat) === tegenstanderResultaat; // indien wit wint, verliest zwart en omgekeerd
-}
-
-function resultaatTegenstander(resultaat) { // TODO naar db.cjs
-    if (resultaat === db.WINST) {
-        return db.VERLIES;
-    } else if (resultaat === db.VERLIES) {
-        return db.WINST;
-    } else {
-        return resultaat; // remise of wissen
-    }
-}
-
-function resultaatWijzigen(eigenResultaat, tegenstanderResultaat, resultaat, allesWijzigen) { // TODO naar db.cjs
-    if (resultaatCorrect(resultaat) && uitslagCorrect(eigenResultaat, tegenstanderResultaat)) {
-        if (resultaat === "") {
-            return allesWijzigen; // gebruiker mag resultaat wissen indien gebruiker alles mag wijzigen
-        } else {
-            return allesWijzigen || eigenResultaat === ""; // gebruiker mag alles wijzigen of uitsluitend resultaat invullen
-        }
-    }
-    return false;
-}
-
 const teamLeiders = new Map([ // TODO synchroniseren met browser
     ["1", 7970094], // Danny de Ruiter
     ["2", 7129991], // Gerard de Geus
@@ -1866,4 +1835,27 @@ function datumAmsterdam(value) { // TODO zie issue #60 ISO datum in plaats van D
 
 function nietInvallen(speler, team, datum, reden) {
     console.log(`${speler} mag niet invallen bij team ${team} op ${datum}, ${reden}`);
+}
+
+/**
+ * resultatenZwart maakt van de resultaten van het wit de resultaten van het zwart
+ * Indien in resultatenWit niet correcte resultaten staan
+ * zal resultatenZwart minder lang zijn dan resultatenWit.
+ *
+ * @param resultatenWit de resultaten van het wit
+ * @returns {string} de resultaten van het zwart
+ */
+function resultatenZwart(resultatenWit) {
+    const resultaatWit = resultatenWit.split("");
+    const resultaatZwart = [];
+    for (const resultaat of resultaatWit) {
+        if (resultaat === db.WINST) {
+            resultaatZwart.push(db.VERLIES);
+        } else if (resultaat === db.REMISE) {
+            resultaatZwart.push(db.REMISE);
+        } else if (resultaat === db.VERLIES) {
+            resultaatZwart.push(db.WINST);
+        }
+    }
+    return resultaatZwart.join("");
 }
