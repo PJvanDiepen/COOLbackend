@@ -393,7 +393,7 @@ Frontend: o_o_o.js
     where clubCode = @club and seizoen = @seizoen
     order by totalen desc;
 
-    Frontend: o_o_o.js
+    Frontend: reglement.js
      */
     url.get("/:club/:seizoen/:competitie/:ronde/ranglijst/:datum/:versie", async function (ctx) {
         ctx.body = await Speler.query()

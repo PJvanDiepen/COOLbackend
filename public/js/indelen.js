@@ -432,8 +432,8 @@ function onevenSpeler(r) {
         for (let i = oneven; i > 8; i--) { // eerste 8 aanwezige spelers mogen niet oneven zijn
             if (r[i].oneven()) {
                 console.log(`${r[i].naam} was al oneven`);
-            } else if (r[i].intern() > r[oneven].intern()) {
-                console.log(`${r[i].naam} heeft meer interne partijen gespeeld dan ${r[oneven].naam}`);
+            } else if (r[i].afzeggingen() < r[oneven].afzeggingen()) {
+                console.log(`${r[i].naam} heeft minder afzeggingen dan ${r[oneven].naam}`);
                 oneven = i;
             }
         }

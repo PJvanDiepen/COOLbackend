@@ -49,14 +49,13 @@ totalen
 [19] minimumPartijenGeleden
 tegenstanders met n = 0, 4, 8, enz.
 [20 + n] rondeNummer
-[21 + n] kleur (0 = wit, 1 = zwart)
+[21 + n] kleur (0 = wit, 1 = zwart, 2 = wit + zwart, 3 = zwart + wit)
 [22 + n] tegenstander
-[23 + n] resultaat (0 = verlies, 1 = remise, 2 = winst)
+[23 + n] resultaat (0 = 00, 1 = ½½, 2 = 11, 3 = 0½, 4 = ½0, 5 = 01, 6 = 10, 7 = 1½, 8 = ½1)
 einde indien rondeNummer = 0
 
 TODO spelerTotalen moeten compleet zijn tot een bepaalde datum en rondeNummer inclusief de tellingen, dat moet op server geregeld worden
 TODO nietTegen per clubCode
-TODO naar reglement.js
  */
 function spelerTotalen(speler) {
     const knsbNummer = Number(speler.knsbNummer);
