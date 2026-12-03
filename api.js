@@ -164,9 +164,6 @@ Frontend: o_o_o.js
         });
     });
 
-    console.log("--- vragen ---");
-    // versie 0.8.60 had 60 endpoints
-
     // geef values zonder keys van 1 kolom -----------------------------------------------------------------------------
 
     /*
@@ -1504,13 +1501,10 @@ Frontend: o_o_o.js
                 const wit = await Uitslag.query()
                     .select("uitslag.knsbNummer", "uitslag.tegenstanderNummer")
                     .findById([ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.speler]);
-                console.log(wit);
                 const zwart = await Uitslag.query()
                     .select("uitslag.knsbNummer", "uitslag.tegenstanderNummer")
                     .findById([ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.tegenstander]);
-                console.log(zwart);
                 if (wit.tegenstanderNummer === zwart.knsbNummer && zwart.tegenstanderNummer === wit.knsbNummer) {
-                    console.log("ok");
                     if (await Uitslag.query().findById(
                         [ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.speler])
                         .patch({

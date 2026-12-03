@@ -103,24 +103,27 @@ end;
 $$
 delimiter ;
 
-drop function punten; -- 0-0-0.nl versie 0.8.59
--- TODO resultaten in plaats van resultaat
+drop function punten; -- 0-0-0.nl versie 0.8.71
 
 delimiter $$
-create function punten(clubCode int, seizoen char(4), teamCode char(3), versie int, knsbNummer int, eigenWaardeCijfer int, partij char(1), tegenstander int, resultaat char(1))
+create function punten(clubCode int, seizoen char(4), teamCode char(3), versie int, knsbNummer int, eigenWaardeCijfer int, partij char(1), tegenstander int, resultaten varchar(9))
     returns int deterministic -- reglement artikel 12
 begin
     if versie = 4 then
-        return rapidPunten(partij, resultaat);
+        return rapidPunten(partij, resultaten);
 	elseif versie = 5 then
-        return zwitsersPunten(partij, resultaat);
+        return zwitsersPunten(partij, resultaten);
     elseif versie = 6 and partij = 'j' then
         return eigenWaardeCijfer + 4; -- uitsluitend voor de jeugd competitie   
-    elseif partij = 'i' and resultaat = '1' then
+    elseif partij = 'i' and resultaten in('1', '11') then
         return waardeCijfer(versie, rating(clubCode, seizoen, tegenstander)) + 12;
-    elseif partij = 'i' and resultaat = '½' then
+    elseif partij = 'i' and resultaten in('1½', '½1') then
+        return waardeCijfer(versie, rating(clubCode, seizoen, tegenstander)) + 6;        
+    elseif partij = 'i' and resultaten in('½', '½½', '10', '01') then
         return waardeCijfer(versie, rating(clubCode, seizoen, tegenstander));
-    elseif partij = 'i' and resultaat = '0' then
+    elseif partij = 'i' and resultaten in('½0', '0½') then
+        return waardeCijfer(versie, rating(clubCode, seizoen, tegenstander)) - 6;        
+    elseif partij = 'i' and resultaten in('0', '00') then
         return waardeCijfer(versie, rating(clubCode, seizoen, tegenstander)) - 12;
     elseif partij = 'a' then -- afwezig
         return eigenWaardeCijfer - 4;
@@ -144,6 +147,7 @@ $$
 delimiter ;
 
 drop function rapidPunten; -- 0-0-0.nl versie 0.6.6
+-- TODO resultaten in plaats van resultaat
 
 delimiter $$
 create function rapidPunten(partij char(1), resultaat char(1))
@@ -165,6 +169,7 @@ $$
 delimiter ;
 
 drop function zwitsersPunten; -- 0-0-0.nl versie 0.7.24
+-- TODO resultaten in plaats van resultaat
 
 delimiter $$
 create function zwitsersPunten(partij char(1), resultaat char(1))
@@ -185,7 +190,7 @@ end;
 $$
 delimiter ;
 
-drop function totalen; -- 0-0-0.nl versie 0.8.67 TODO on line!
+drop function totalen; -- 0-0-0.nl versie 0.8.71
 -- TODO resultaten in plaats van resultaat
 -- TODO winstIntern, remiseIntern en verliesIntern voor 2 resultaten
 -- TODO internKleur voor 2 resultaten: 0 = wit, 1 = zwart, 2 = wit + zwart, 3 = zwart + wit ?
@@ -297,7 +302,7 @@ begin
         elseif partij = 'o' then
             set tegenstanders = concat(tegenstanders, ' ', rondeNummer, ' 0 0 0'); -- verliest met wit indien geen tegenstander
         end if;
-        set totaal = totaal + punten(clubCode, seizoen, teamCode, versie, knsbNummer, eigenWaardeCijfer, partij, tegenstander, resultaat);
+        set totaal = totaal + punten(clubCode, seizoen, teamCode, versie, knsbNummer, eigenWaardeCijfer, partij, tegenstander, resultaten); -- PvD 0.8.71
     end loop;
     close uitslagen;
     set tegenstanders = concat(tegenstanders, ' 0'); -- rondeNummer = 0
