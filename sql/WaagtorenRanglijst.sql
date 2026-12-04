@@ -110,9 +110,9 @@ create function punten(clubCode int, seizoen char(4), teamCode char(3), versie i
     returns int deterministic -- reglement artikel 12
 begin
     if versie = 4 then
-        return rapidPunten(partij, resultaten);
+        return rapidPunten(partij, substring(resultaten,1,1));
 	elseif versie = 5 then
-        return zwitsersPunten(partij, resultaten);
+        return zwitsersPunten(partij, substring(resultaten,1,1));
     elseif versie = 6 and partij = 'j' then
         return eigenWaardeCijfer + 4; -- uitsluitend voor de jeugd competitie   
     elseif partij = 'i' and resultaten in('1', '11') then
@@ -147,7 +147,6 @@ $$
 delimiter ;
 
 drop function rapidPunten; -- 0-0-0.nl versie 0.6.6
--- TODO resultaten in plaats van resultaat
 
 delimiter $$
 create function rapidPunten(partij char(1), resultaat char(1))
@@ -169,7 +168,6 @@ $$
 delimiter ;
 
 drop function zwitsersPunten; -- 0-0-0.nl versie 0.7.24
--- TODO resultaten in plaats van resultaat
 
 delimiter $$
 create function zwitsersPunten(partij char(1), resultaat char(1))
@@ -193,7 +191,7 @@ delimiter ;
 drop function totalen; -- 0-0-0.nl versie 0.8.71
 -- TODO resultaten in plaats van resultaat
 -- TODO winstIntern, remiseIntern en verliesIntern voor 2 resultaten
--- TODO internKleur voor 2 resultaten: 0 = wit, 1 = zwart, 2 = wit + zwart, 3 = zwart + wit ?
+-- TODO internKleur voor 2 resultaten: 0 = wit, 1 = zwart, 2 = wit + zwart, 3 = zwart + wit
 -- TODO internResultaat voor 2 resultaten: 0 = 00, 1 = ½½, 2 = 11, 3 = 0½, 4 = ½0, 5 = 01, 6 = 10, 7 = 1½, 8 = ½1 
 
 delimiter $$
@@ -225,8 +223,8 @@ begin
     declare externTijdensInterneRonde int default 0;
     declare externePartijen int default 0;
     declare minimumInternePartijen int default 0;
-    declare internKleur int; -- 0 = wit, 1 = zwart
-    declare internResultaat int; -- 0 = verlies, 1 = remise, 2 = winst
+    declare internKleur int; -- 0 = wit, 1 = zwart, 2 = wit + zwart, 3 = zwart + wit
+    declare internResultaat int; -- 0 = wit, 1 = zwart, 2 = wit + zwart, 3 = zwart + wit
     declare teamCode char(3);
     declare rondeNummer int;
     declare partij char(1);
