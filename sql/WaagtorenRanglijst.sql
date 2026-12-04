@@ -189,10 +189,6 @@ $$
 delimiter ;
 
 drop function totalen; -- 0-0-0.nl versie 0.8.71
--- TODO resultaten in plaats van resultaat
--- TODO winstIntern, remiseIntern en verliesIntern voor 2 resultaten
--- TODO internKleur voor 2 resultaten: 0 = wit, 1 = zwart, 2 = wit + zwart, 3 = zwart + wit
--- TODO internResultaat voor 2 resultaten: 0 = 00, 1 = ½½, 2 = 11, 3 = 0½, 4 = ½0, 5 = 01, 6 = 10, 7 = 1½, 8 = ½1 
 
 delimiter $$
 create function totalen(clubCode int, seizoen char(4), competitie char(3), ronde int, datum date, versie int, knsbNummer int)
@@ -223,18 +219,17 @@ begin
     declare externTijdensInterneRonde int default 0;
     declare externePartijen int default 0;
     declare minimumInternePartijen int default 0;
-    declare internKleur int; -- 0 = wit, 1 = zwart, 2 = wit + zwart, 3 = zwart + wit
-    declare internResultaat int; -- 0 = wit, 1 = zwart, 2 = wit + zwart, 3 = zwart + wit
+    declare internKleur int; -- 0 = wit, 1 = zwart
+    declare internResultaat int; -- 0 = 00, 1 = ½½, 2 = 11, 3 = 0½, 4 = ½0, 5 = 01, 6 = 10, 7 = 1½, 8 = ½1
     declare teamCode char(3);
     declare rondeNummer int;
     declare partij char(1);
     declare tegenstander int;
     declare witZwart char(1);
-    declare resultaat char(1);
     declare resultaten varchar(9);
     declare done boolean default false;
     declare uitslagen cursor for
-        select u.clubCode, u.teamCode, u.rondeNummer, u.partij, u.tegenstanderNummer, u.witZwart, u.resultaat, u.resultaten
+        select u.clubCode, u.teamCode, u.rondeNummer, u.partij, u.tegenstanderNummer, u.witZwart, u.resultaten
         from uitslag u
         where u.clubCode = clubCode and u.seizoen = seizoen and u.knsbNummer = knsbNummer
             -- uitslagen van interne competitie tot en met deze ronde of uitslagen van externe competitie tot deze datum
@@ -250,19 +245,52 @@ begin
     set eigenWaardeCijfer = waardeCijfer(versie, interneRating);
     open uitslagen;
     uitslagen_loop: loop
-        fetch uitslagen into clubCode, teamCode, rondeNummer, partij, tegenstander, witZwart, resultaat, resultaten;
+        fetch uitslagen into clubCode, teamCode, rondeNummer, partij, tegenstander, witZwart, resultaten;
         if done then
             leave uitslagen_loop;
         end if;
-        if partij = 'i' and resultaat = '1' then
-            set internResultaat = 2;
-            set winstIntern = winstIntern + 1;
-        elseif partij = 'i' and resultaat = '½' then
-            set internResultaat = 1;
-            set remiseIntern = remiseIntern + 1;
-        elseif partij = 'i' and resultaat = '0' then
+        if partij = 'i' and resultaten = '0' then
             set internResultaat = 0;
             set verliesIntern = verliesIntern + 1;
+		elseif partij = 'i' and resultaten = '00' then
+            set internResultaat = 0;
+            set verliesIntern = verliesIntern + 2;
+		elseif partij = 'i' and resultaten = '½' then
+            set internResultaat = 1;
+            set remiseIntern = remiseIntern + 1;
+        elseif partij = 'i' and resultaten = '½½' then
+            set internResultaat = 1;
+            set remiseIntern = remiseIntern + 2; 
+        elseif partij = 'i' and resultaten = '1' then
+            set internResultaat = 2;
+            set winstIntern = winstIntern + 1;
+        elseif partij = 'i' and resultaten = '11' then
+            set internResultaat = 2;
+            set winstIntern = winstIntern + 2;            
+        elseif partij = 'i' and resultaten = '0½' then
+            set internResultaat = 3;
+            set verliesIntern = verliesIntern + 1;
+            set remiseIntern = remiseIntern + 1;
+		elseif partij = 'i' and resultaten = '½0' then
+            set internResultaat = 4;
+            set verliesIntern = verliesIntern + 1;
+            set remiseIntern = remiseIntern + 1;
+		elseif partij = 'i' and resultaten = '01' then
+            set internResultaat = 5;
+            set verliesIntern = verliesIntern + 1;
+            set winstIntern = winstIntern + 1;
+		elseif partij = 'i' and resultaten = '10' then
+            set internResultaat = 6;
+            set winstIntern = winstIntern + 1;
+            set verliesIntern = verliesIntern + 1;
+		elseif partij = 'i' and resultaten = '1½' then
+            set internResultaat = 7;
+            set winstIntern = winstIntern + 1;
+            set remiseIntern = remiseIntern + 1;
+		elseif partij = 'i' and resultaten = '½1' then
+            set internResultaat = 8;
+            set winstIntern = winstIntern + 1;
+            set remiseIntern = remiseIntern + 1;
         elseif partij = 'a' then
             set afzeggingen = afzeggingen + 1;
         elseif partij = 'o' then
@@ -271,11 +299,11 @@ begin
             set reglementairGewonnen = reglementairGewonnen + 1;
         elseif partij = 'e' and teamCode = 'int' then
             set externTijdensInterneRonde = externTijdensInterneRonde + 1;
-        elseif partij = 'e' and resultaat = '1' then
+        elseif partij = 'e' and resultaten = '1' then
             set winstExtern = winstExtern + 1;
-        elseif partij = 'e' and resultaat = '½' then
+        elseif partij = 'e' and resultaten = '½' then
             set remiseExtern = remiseExtern + 1;
-        elseif partij = 'e' and resultaat = '0' then
+        elseif partij = 'e' and resultaten = '0' then
             set verliesExtern = verliesExtern + 1;
         end if;
         if partij = 'i' and witZwart = 'w' then
@@ -300,7 +328,7 @@ begin
         elseif partij = 'o' then
             set tegenstanders = concat(tegenstanders, ' ', rondeNummer, ' 0 0 0'); -- verliest met wit indien geen tegenstander
         end if;
-        set totaal = totaal + punten(clubCode, seizoen, teamCode, versie, knsbNummer, eigenWaardeCijfer, partij, tegenstander, resultaten); -- PvD 0.8.71
+        set totaal = totaal + punten(clubCode, seizoen, teamCode, versie, knsbNummer, eigenWaardeCijfer, partij, tegenstander, resultaten);
     end loop;
     close uitslagen;
     set tegenstanders = concat(tegenstanders, ' 0'); -- rondeNummer = 0

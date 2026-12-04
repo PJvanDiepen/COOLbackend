@@ -47,11 +47,11 @@ totalen
 [17] witExtern
 [18] zwartExtern
 [19] minimumPartijenGeleden
-tegenstanders met n = 0, 4, 8, enz.
+tegenstanders met n = 0, 4, 8, enzovoort
 [20 + n] rondeNummer
-[21 + n] kleur (0 = wit, 1 = zwart, 2 = wit + zwart, 3 = zwart + wit)
+[21 + n] kleur (0 = wit, 1 = zwart)
 [22 + n] tegenstander
-[23 + n] resultaat (0 = 00, 1 = ½½, 2 = 11, 3 = 0½, 4 = ½0, 5 = 01, 6 = 10, 7 = 1½, 8 = ½1)
+[23 + n] resultaten (0 = 00, 1 = ½½, 2 = 11, 3 = 0½, 4 = ½0, 5 = 01, 6 = 10, 7 = 1½, 8 = ½1)
 einde indien rondeNummer = 0
 
 TODO spelerTotalen moeten compleet zijn tot een bepaalde datum en rondeNummer inclusief de tellingen, dat moet op server geregeld worden
