@@ -106,7 +106,7 @@ delimiter ;
 drop function punten; -- 0-0-0.nl versie 0.8.71
 
 delimiter $$
-create function punten(clubCode int, seizoen char(4), teamCode char(3), versie int, knsbNummer int, eigenWaardeCijfer int, partij char(1), tegenstander int, resultaten varchar(9))
+create function punten(clubCode int, seizoen char(4), teamCode char(3), versie int, eigenWaardeCijfer int, partij char(1), tegenstander int, resultaten varchar(9))
     returns int deterministic -- reglement artikel 12
 begin
     if versie = 4 then
@@ -219,8 +219,7 @@ begin
     declare externTijdensInterneRonde int default 0;
     declare externePartijen int default 0;
     declare minimumInternePartijen int default 0;
-    declare internKleur int; -- 0 = wit, 1 = zwart
-    declare internResultaat int; -- 0 = 00, 1 = ½½, 2 = 11, 3 = 0½, 4 = ½0, 5 = 01, 6 = 10, 7 = 1½, 8 = ½1
+    declare laatsteKleur int; -- 0 = wit, 1 = zwart
     declare teamCode char(3);
     declare rondeNummer int;
     declare partij char(1);
@@ -250,45 +249,24 @@ begin
             leave uitslagen_loop;
         end if;
         if partij = 'i' and resultaten = '0' then
-            set internResultaat = 0;
             set verliesIntern = verliesIntern + 1;
 		elseif partij = 'i' and resultaten = '00' then
-            set internResultaat = 0;
             set verliesIntern = verliesIntern + 2;
 		elseif partij = 'i' and resultaten = '½' then
-            set internResultaat = 1;
             set remiseIntern = remiseIntern + 1;
         elseif partij = 'i' and resultaten = '½½' then
-            set internResultaat = 1;
             set remiseIntern = remiseIntern + 2; 
         elseif partij = 'i' and resultaten = '1' then
-            set internResultaat = 2;
             set winstIntern = winstIntern + 1;
         elseif partij = 'i' and resultaten = '11' then
-            set internResultaat = 2;
             set winstIntern = winstIntern + 2;            
-        elseif partij = 'i' and resultaten = '0½' then
-            set internResultaat = 3;
+        elseif partij = 'i' and resultaten in('0½', '½0') then
             set verliesIntern = verliesIntern + 1;
             set remiseIntern = remiseIntern + 1;
-		elseif partij = 'i' and resultaten = '½0' then
-            set internResultaat = 4;
-            set verliesIntern = verliesIntern + 1;
-            set remiseIntern = remiseIntern + 1;
-		elseif partij = 'i' and resultaten = '01' then
-            set internResultaat = 5;
+		elseif partij = 'i' and resultaten in('01', '10') then
             set verliesIntern = verliesIntern + 1;
             set winstIntern = winstIntern + 1;
-		elseif partij = 'i' and resultaten = '10' then
-            set internResultaat = 6;
-            set winstIntern = winstIntern + 1;
-            set verliesIntern = verliesIntern + 1;
-		elseif partij = 'i' and resultaten = '1½' then
-            set internResultaat = 7;
-            set winstIntern = winstIntern + 1;
-            set remiseIntern = remiseIntern + 1;
-		elseif partij = 'i' and resultaten = '½1' then
-            set internResultaat = 8;
+		elseif partij = 'i' and resultaten in ('1½', '½1') then
             set winstIntern = winstIntern + 1;
             set remiseIntern = remiseIntern + 1;
         elseif partij = 'a' then
@@ -307,15 +285,19 @@ begin
             set verliesExtern = verliesExtern + 1;
         end if;
         if partij = 'i' and witZwart = 'w' then
-            set internKleur = 0;
             set witIntern = witIntern + 1;
-            if char_length(resultaten) > 1 then
+            if char_length(resultaten) = 1 then
+                set laatsteKleur = 0; -- wit
+            else
+                set laatsteKleur = 1; -- zwart
                 set zwartIntern = zwartIntern + 1;
             end if;
         elseif partij = 'i' and witZwart = 'z' then
-            set internKleur = 1;
             set zwartIntern = zwartIntern + 1;
-            if char_length(resultaten) > 1 then
+            if char_length(resultaten) = 1 then
+                set laatsteKleur = 1; -- zwart
+			else
+                set laatsteKleur = 0; -- wit
                 set witIntern = witIntern + 1;
             end if;
         elseif partij = 'e' and witZwart = 'w' then
@@ -324,11 +306,11 @@ begin
             set zwartExtern = zwartExtern + 1;
         end if;
         if partij = 'i' then 
-            set tegenstanders = concat(tegenstanders, ' ', rondeNummer, ' ', internKleur, ' ', tegenstander, ' ', internResultaat);
+            set tegenstanders = concat(tegenstanders, ' ', rondeNummer, ' ', laatsteKleur, ' ', tegenstander);
         elseif partij = 'o' then
-            set tegenstanders = concat(tegenstanders, ' ', rondeNummer, ' 0 0 0'); -- verliest met wit indien geen tegenstander
+            set tegenstanders = concat(tegenstanders, ' ', rondeNummer, ' 0 0'); -- oneven met wit en geen tegenstander
         end if;
-        set totaal = totaal + punten(clubCode, seizoen, teamCode, versie, knsbNummer, eigenWaardeCijfer, partij, tegenstander, resultaten);
+        set totaal = totaal + punten(clubCode, seizoen, teamCode, versie, eigenWaardeCijfer, partij, tegenstander, resultaten);
     end loop;
     close uitslagen;
     set tegenstanders = concat(tegenstanders, ' 0'); -- rondeNummer = 0
