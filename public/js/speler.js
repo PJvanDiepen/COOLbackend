@@ -10,7 +10,8 @@ import * as zyq from "./zyq.js";
 (async function() {
     await init();
     competitieTitel();
-    html.menu(zyq.gebruiker.mutatieRechten,[db.WEDSTRIJDLEIDER, `agenda van ${o_o_o.naam}`, function () {
+    html.menu(zyq.gebruiker.mutatieRechten,
+        [db.WEDSTRIJDLEIDER, `agenda van ${o_o_o.naam}`, function () {
             html.anderePagina(`agenda.html?gebruiker=${o_o_o.speler}&naamGebruiker=${o_o_o.naam}`);
         }],
         [db.ONTWIKKElAAR, `backup uitslagen ${o_o_o.naam}` , async function () {
@@ -29,12 +30,12 @@ import * as zyq from "./zyq.js";
       u.witZwart,
       u.tegenstanderNummer,
       p.naam,
-      u.resultaat,
+      u.resultaten,
       u.teamCode,
       u.partij,
       r.uithuis,
       r.tegenstander,
-      punten(@seizoen, @knsbNummer, u.teamCode, u.partij, u.tegenstanderNummer, u.resultaat) as punten
+      punten(@seizoen, @knsbNummer, u.teamCode, u.partij, u.tegenstanderNummer, u.resultaten) as punten
   from uitslag u
   join persoon p on u.tegenstanderNummer = p.knsbNummer
   join ronde r on u.seizoen = r.seizoen and u.teamCode = r.teamCode and u.rondeNummer = r.rondeNummer
@@ -119,7 +120,7 @@ function internePartij(uitslag, totaal) {
     const tegenstanderKolom = zyq.naarSpeler({knsbNummer: uitslag.tegenstanderNummer, naam: uitslag.naam});
     const resultatenKolom = uitslag.resultaten.length > 1
         ? `${uitslag.witZwart} ${uitslag.resultaten[0]} ${uitslag.witZwart === "w" ? "z" : "w"} ${uitslag.resultaten[1]}`
-        : `${uitslag.witZwart} ${uitslag.resultaat}`
+        : `${uitslag.witZwart} ${uitslag.resultaten[0]}`
     return html.rij(uitslag.rondeNummer, datumKolom, tegenstanderKolom, "", resultatenKolom, uitslag.punten, totaal);
 }
 
@@ -127,13 +128,13 @@ function externePartijTijdensInterneRonde(uitslag, totaal, interneRonde) {
     const datumKolom = naarRonde(uitslag);
     const tegenstanderKolom = zyq.naarTeam(uitslag);
     const puntenKolom = interneRonde.punten + uitslag.punten;
-    return html.rij(interneRonde.rondeNummer, datumKolom, tegenstanderKolom, uitslag.bordNummer, `${uitslag.witZwart} ${uitslag.resultaat}`, puntenKolom, totaal);
+    return html.rij(interneRonde.rondeNummer, datumKolom, tegenstanderKolom, uitslag.bordNummer, `${uitslag.witZwart} ${uitslag.resultaten[0]}`, puntenKolom, totaal);
 }
 
 function externePartij(uitslag, totaal) {
     const datumKolom = zyq.datumLeesbaar(uitslag);
     const tegenstanderKolom = zyq.naarTeam(uitslag);
-    return html.rij("", datumKolom, tegenstanderKolom, uitslag.bordNummer, `${uitslag.witZwart} ${uitslag.resultaat}`, uitslag.punten, totaal);
+    return html.rij("", datumKolom, tegenstanderKolom, uitslag.bordNummer, `${uitslag.witZwart} ${uitslag.resultaten[0]}`, uitslag.punten, totaal);
 }
 
 function geenPartij(uitslag, totaal) {

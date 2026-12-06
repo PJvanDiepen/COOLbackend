@@ -307,8 +307,6 @@ begin
         end if;
         if partij = 'i' then 
             set tegenstanders = concat(tegenstanders, ' ', rondeNummer, ' ', laatsteKleur, ' ', tegenstander);
-        elseif partij = 'o' then
-            set tegenstanders = concat(tegenstanders, ' ', rondeNummer, ' 0 0'); -- oneven met wit en geen tegenstander
         end if;
         set totaal = totaal + punten(clubCode, seizoen, teamCode, versie, eigenWaardeCijfer, partij, tegenstander, resultaten);
     end loop;

@@ -11,7 +11,7 @@ verwerk team=<teamCode>
  */
 (async function() {
     await init();
-    html.menu(zyq.gebruiker.mutatieRechten,[db.ONTWIKKElAAR, "backup uitslagen van alle ronden" , async function () {
+    html.menu(zyq.gebruiker.mutatieRechten, [db.ONTWIKKElAAR, "backup uitslagen team" , async function () {
         zyq.backupSQL("uitslag", await zyq.serverFetch(
             `/${o_o_o.club}/${o_o_o.seizoen}/${o_o_o.team}/1/backup/uitslagen/9`));
     }]);
@@ -47,7 +47,7 @@ function uitslagenTeamPerRonde(u, rondeNummer, rondenTabel) {
             const tabel = div.appendChild(document.createElement("table"));
             tabel.append(html.rij("", db.wedstrijdVoluit(u.ronde), "", uitslagKolom));
             for (let uitslag of u.uitslagen) {
-                tabel.append(html.rij(uitslag.bordNummer, zyq.naarSpeler(uitslag), uitslag.witZwart, uitslag.resultaat));
+                tabel.append(html.rij(uitslag.bordNummer, zyq.naarSpeler(uitslag), uitslag.witZwart, uitslag.resultaten));
             }
         }
     }

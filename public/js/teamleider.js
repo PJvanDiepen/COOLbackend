@@ -169,7 +169,7 @@ function hoogsteRatingInvaller(spelers, teamCode, nhsbTeam) {
         return 1944;
     } else if (teamCode === "n4") { // 80 + 1802 Jan Meringa
         return 1882;
-    } else if (teamCode === "n5") { // 80 + 1752 Theo Bakker
+    } else if (teamCode === "n5") { // 80 + 1751 Anton Schermer
         return 1832;
     } else if (teamCode === "nv1") { // 80 + 1627 Theo de Bruijn
         return 1707;
@@ -217,7 +217,7 @@ function rondenPerSpeler(knsbNummer, ronden, geenPlanning) {
                 return u.knsbNummer === knsbNummer;
             });
             if (uitslag) {
-                uitslagen.push(`${uitslag.bordNummer}${uitslag.witZwart} ${uitslag.resultaat}`);
+                uitslagen.push(`${uitslag.bordNummer}${uitslag.witZwart} ${uitslag.resultaten}`);
             } else if (geenPlanning) {
                 uitslagen.push("");
             } else {
