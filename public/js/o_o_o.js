@@ -399,14 +399,12 @@ export async function rondeSelecteren(teamCode, rondeNummer) {
 /**
  * perTeamRondenUitslagen voor ronde.js, team.js en teamleider.js
  *
- * TODO ook voor start.js
- *
  * @param teamCode team
  * @returns {Promise<*[]>} rondenUitslagen
  *
  * rondenUitslagen is een lijst van ronden
  * met per ronde: ronde informatie, aantal keer winst, remise en verlies, een lijst met uitslagen, aantal deelnemers, een lijst met geplandeUitslagen
- * met per uitslag of geplande uitslag: bordNummer, speler (knsbNummer en naam), kleur, resultaat of planning (in partij)
+ * met per uitslag of geplande uitslag: bordNummer, speler (knsbNummer en naam), kleur, resultaten of planning (in partij)
  */
 export async function perTeamRondenUitslagen(teamCode) {
     const rondenUitslagen = [];
@@ -419,11 +417,11 @@ export async function perTeamRondenUitslagen(teamCode) {
         function (uitslag) {
             const rondeUitslag = rondenUitslagen[uitslag.rondeNummer];
             if (uitslag.partij === db.EXTERNE_PARTIJ) {
-                if (uitslag.resultaat === db.WINST) {
+                if (uitslag.resultaten[0] === db.WINST) {
                     rondeUitslag.winst += 1;
-                } else if (uitslag.resultaat === db.REMISE) {
+                } else if (uitslag.resultaten[0] === db.REMISE) {
                     rondeUitslag.remise += 1;
-                } else if (uitslag.resultaat === db.VERLIES) {
+                } else if (uitslag.resultaten[0] === db.VERLIES) {
                     rondeUitslag.verlies += 1;
                 }
                 rondeUitslag.uitslagen.push(uitslag);

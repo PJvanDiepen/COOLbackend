@@ -102,7 +102,7 @@ async function databaseLezen(clubCode, seizoen, teamCode, rondeNummer) {
  *
  *  Na de vaste parameters volgt het commando van het endpoint
  *  en daarna eventueel andere parameters
- *      /:uuid/:club/:seizoen/:competitie/:ronde/:speler:/uitslag/:tegenstander/:resultaat
+ *      /:uuid/:club/:seizoen/:competitie/:ronde/:speler:/uitslag/:tegenstander/:resultaten
  *      enz.
  *
  *  Indien vaste parameters ontbreken staat het commando op die plek,
@@ -193,24 +193,6 @@ Frontend: o_o_o.js
      */
     url.get("/gewijzigd", async function (ctx) {
         ctx.body = laatsteMutaties;
-    });
-
-    /*
-     Heeft deze ronde al een indeling en nog geen uitslagen?
-
-     Frontend: zyq.js
-     */
-    url.get("/:club/:seizoen/:competitie/:ronde/indeling", async function (ctx) {
-        const uitslagen = await Uitslag.query()
-            .where("uitslag.clubCode", ctx.params.club)
-            .where("uitslag.seizoen", ctx.params.seizoen)
-            .where("uitslag.teamCode", ctx.params.competitie)
-            .where("uitslag.rondeNummer", ctx.params.ronde)
-            .where("uitslag.partij", db.INTERNE_PARTIJ)
-            // TODO resultaten niet ingevuld
-            .whereNotIn("uitslag.resultaat", [db.WINST, db.VERLIES, db.REMISE])
-            .limit(1);
-        ctx.body = uitslagen.length; // 1 = indeling zonder uitslagen, 0 = geen indeling
     });
 
     /*
@@ -344,14 +326,14 @@ Frontend: o_o_o.js
     /*
     -- ronden per seizoen en competitie met aantal uitslagen TODO wordt aantalResultaten ergens gebruikt?
     with u as
-      (select seizoen, teamCode, rondeNummer, count(resultaat) aantalResultaten
-      from uitslag where clubCode = @club and seizoen = @seizoen and teamCode = @team and resultaat in ("1", "0", "½") group by rondeNummer)
+      (select seizoen, teamCode, rondeNummer, count(resultaten) aantalResultaten
+      from uitslag where clubCode = @club and seizoen = @seizoen and teamCode = @team and resultaten in ("1", "0", "½") group by rondeNummer)
     select r.*, ifnull(aantalResultaten, 0) resultaten from ronde r
     left join u on r.clubCode = u.clubCode and r.seizoen = u.seizoen and r.teamCode = u.teamCode and r.rondeNummer = u.rondeNummer
     where r.seizoen = @seizoen and r.teamCode = @team
     order by r.rondeNummer;
 
-    Frontend: zyq.js
+    Frontend: o_o_o.js
      */
     url.get("/:club/:seizoen/:competitie/ronde/selecteren", async function (ctx) {
         ctx.body = await Ronde.query()
@@ -361,9 +343,9 @@ Frontend: o_o_o.js
                         "uitslag.seizoen",
                         "uitslag.teamCode",
                         "uitslag.rondeNummer",
-                        {aantalResultaten: fn("count", "uitslag.resultaat")})
-                    // TODO resultaten ingevuld
-                    .whereIn("uitslag.resultaat", [db.WINST, db.VERLIES, db.REMISE])
+                        {aantalResultaten: fn("count", "uitslag.resultaten")})
+                    .whereIn(fn("substring", ref("uitslag.resultaten"), 1, 1),
+                        [db.WINST, db.VERLIES, db.REMISE])
                     .where("uitslag.clubCode", ctx.params.club)
                     .where("uitslag.seizoen", ctx.params.seizoen)
                     .where("uitslag.teamCode", ctx.params.competitie)
@@ -426,7 +408,6 @@ Frontend: o_o_o.js
         u.witZwart,
         u.tegenstanderNummer,
         p.naam,
-        u.resultaat, TODO resultaten i.p.v. van resultaat
         u.resultaten,
         u.teamCode,
         u.partij,
@@ -435,12 +416,11 @@ Frontend: o_o_o.js
         punten(
           @seizoen,
           @versie,
-          @knsbNummer,
           waardeCijfer(@versie, rating(@seizoen, @knsbNummer)),
           u.teamCode,
           u.partij,
           u.tegenstanderNummer,
-          u.resultaat) as punten TODO resultaten i.p.v. van resultaat
+          u.resultaten) as punten
     from uitslag u
     join persoon p on u.tegenstanderNummer = p.knsbNummer
     join ronde r on u.clubCode = r.clubCode and u.seizoen = r.seizoen and u.teamCode = r.teamCode and u.rondeNummer = r.rondeNummer
@@ -453,13 +433,12 @@ Frontend: o_o_o.js
      */
     url.get("/:club/:seizoen/:competitie/uitslagen/:knsbNummer/:versie", async function (ctx) {
         ctx.body = await Uitslag.query()
-            .select("uitslag.datum", // TODO gewoon alle velden van uitslag?
+            .select("uitslag.datum",
                 "uitslag.rondeNummer",
                 "uitslag.bordNummer",
                 "uitslag.witZwart",
                 "uitslag.tegenstanderNummer",
                 "persoon.naam",
-                "uitslag.resultaat", // TODO resultaten i.p.v. van resultaat
                 "uitslag.resultaten",
                 "uitslag.teamCode",
                 "uitslag.partij",
@@ -470,13 +449,12 @@ Frontend: o_o_o.js
                         ctx.params.seizoen,
                         ref("uitslag.teamCode"),
                         ctx.params.versie,
-                        ctx.params.knsbNummer,
                         fn("waardeCijfer",
                             ctx.params.versie,
                             fn("rating", ctx.params.club, ctx.params.seizoen, ctx.params.knsbNummer)),
                         ref("uitslag.partij"),
                         ref("uitslag.tegenstanderNummer"),
-                        ref("uitslag.resultaat"))}) // TODO resultaten i.p.v. van resultaat
+                        ref("uitslag.resultaten"))})
             .join("persoon", "persoon.knsbNummer", "uitslag.tegenstanderNummer")
             .join("ronde", function(join) {
                 join.on("uitslag.clubCode", "ronde.clubCode")
@@ -563,7 +541,7 @@ Frontend: o_o_o.js
         wit.naam,
         uitslag.tegenstanderNummer,
         zwart.naam,
-        uitslag.resultaat TODO resultaten i.p.v. van resultaat
+        uitslag.resultaten
     from uitslag
     join persoon as wit on uitslag.knsbNummer = wit.knsbNummer
     join persoon as zwart on uitslag.tegenstanderNummer = zwart.knsbNummer
@@ -579,7 +557,7 @@ Frontend: o_o_o.js
                 {wit: ref("wit.naam")},
                 "uitslag.tegenstanderNummer",
                 {zwart: ref("zwart.naam")},
-                "resultaat", // TODO verwijderen wegens resultaten
+                "resultaat", // TODO verwijderen 0.8.72
                 "resultaten")
             .join("persoon as wit", "uitslag.knsbNummer", "wit.knsbNummer")
             .join("persoon as zwart", "uitslag.tegenstanderNummer", "zwart.knsbNummer")
@@ -596,7 +574,7 @@ Frontend: o_o_o.js
     select uitslag.rondeNummer,
         uitslag.bordNummer,
         uitslag.witZwart,
-        uitslag.resultaat, TODO resultaten i.p.v. van resultaat
+        uitslag.resultaten,
         uitslag.partij,
         uitslag.knsbNummer,
         persoon.naam,
@@ -612,7 +590,7 @@ Frontend: o_o_o.js
             .select("uitslag.rondeNummer",
                 "uitslag.bordNummer",
                 "uitslag.witZwart",
-                "uitslag.resultaat", // TODO resultaten i.p.v. van resultaat
+                "uitslag.resultaten",
                 "uitslag.partij",
                 "uitslag.knsbNummer",
                 "persoon.naam")
@@ -1133,7 +1111,7 @@ Frontend: o_o_o.js
                     partij: meedoen ? ctx.params.partij : db.NIET_MEEDOEN,
                     witZwart: "",
                     tegenstanderNummer: 0,
-                    resultaat: "",
+                    resultaat: "", // TODO verwijderen 0.8.73
                     resultaten: "",
                     datum: ctx.params.datum,
                     competitie: ctx.params.competitie
@@ -1168,7 +1146,7 @@ Frontend: o_o_o.js
                 partij: ctx.params.partij,
                 witZwart: "",
                 tegenstanderNummer: 0,
-                resultaat: "",
+                resultaat: "", // TODO verwijderen 0.8.73
                 resultaten: "",
                 datum: ctx.params.datum,
                 competitie: ctx.params.competitie
@@ -1289,7 +1267,8 @@ Frontend: o_o_o.js
                     partij: witSpeler.partij === db.MEEDOEN ? db.INGEDEELD : db.TOCH_INGEDEELD, // indien NIET_MEEDOEN of PLANNING
                     witZwart: db.WIT,
                     tegenstanderNummer: ctx.params.tegenstander,
-                    resultaat: ""})) {
+                    resultaat: "", // TODO verwijderen 0.8.73
+                    resultaten: ""})) {
                 aantal++;
                 if (await Uitslag.query().findById(
                     [ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.tegenstander])
@@ -1297,7 +1276,8 @@ Frontend: o_o_o.js
                         partij: zwartSpeler.partij === db.MEEDOEN ? db.INGEDEELD : db.TOCH_INGEDEELD, // indien NIET_MEEDOEN of PLANNING
                         witZwart: db.ZWART,
                         tegenstanderNummer: ctx.params.speler,
-                        resultaat: ""})) {
+                        resultaat: "", // TODO verwijderen 0.8.73
+                        resultaten: ""})) {
                     aantal++;
                 }
             }
@@ -1329,7 +1309,8 @@ Frontend: o_o_o.js
                     partij: witSpeler.partij === db.INGEDEELD ? db.MEEDOEN : db.NIET_MEEDOEN, // indien TOCH_INGEDEELD
                     witZwart: "",
                     tegenstanderNummer: 0,
-                    resultaat: ""})) {
+                    resultaat: "", // TODO verwijderen 0.8.73
+                    resultaten: ""})) {
                 aantal++;
                 if (await Uitslag.query().findById(
                     [ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.tegenstander])
@@ -1337,7 +1318,8 @@ Frontend: o_o_o.js
                         partij: zwartSpeler.partij === db.INGEDEELD ? db.MEEDOEN : db.NIET_MEEDOEN, // indien TOCH_INGEDEELD
                         witZwart: "",
                         tegenstanderNummer: 0,
-                        resultaat: ""})) {
+                        resultaat: "", // TODO verwijderen 0.8.73
+                        resultaten: ""})) {
                     aantal++;
                 }
             }
@@ -1362,7 +1344,8 @@ Frontend: o_o_o.js
                     partij: db.INTERNE_PARTIJ,
                     witZwart: db.WIT,
                     tegenstanderNummer: ctx.params.tegenstanderNummer,
-                    resultaat: ""})) {
+                    resultaat: "", // TODO verwijderen 0.8.73
+                    resultaten: ""})) {
                 aantal++;
                 if (await Uitslag.query().findById(
                     [ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.tegenstanderNummer])
@@ -1370,7 +1353,8 @@ Frontend: o_o_o.js
                         partij: db.INTERNE_PARTIJ,
                         witZwart: db.ZWART,
                         tegenstanderNummer: ctx.params.speler,
-                        resultaat: ""})) {
+                        resultaat: "", // TODO verwijderen 0.8.73
+                        resultaten: ""})) {
                     aantal++;
                 }
             }
@@ -1464,7 +1448,8 @@ Frontend: o_o_o.js
                     partij: db.MEEDOEN,
                     witZwart: "",
                     tegenstanderNummer: 0,
-                    resultaat: ""});
+                    resultaat: "", // TODO verwijderen 0.8.73
+                    resultaten: ""});
             const afzeggen = await Uitslag.query()
                 .where("uitslag.clubCode", ctx.params.club)
                 .where("uitslag.seizoen", ctx.params.seizoen)
@@ -1475,7 +1460,8 @@ Frontend: o_o_o.js
                     partij: db.NIET_MEEDOEN,
                     witZwart: "",
                     tegenstanderNummer: 0,
-                    resultaat: ""});
+                    resultaat: "", // TODO verwijderen 0.8.73
+                    resultaten: ""});
             aantal = aanmelden + afzeggen;
             await mutatie(gebruiker, ctx, aantal, db.OPNIEUW_INDELEN);
         }
@@ -1488,9 +1474,9 @@ Frontend: o_o_o.js
     Database: uitslag update
               mutatie insert
 
-    Frontend: ronde.js
+    Frontend: uitslag.js
      */
-    url.get("/:uuid/:club/:seizoen/:competitie/:ronde/:speler/uitslag/:tegenstander/:resultaten", async function (ctx) {
+    url.get("/:uuid/:club/:seizoen/:competitie/:ronde/:speler/uitslag/:resultaten/:tegenstander", async function (ctx) {
         let aantal = 0;
         const resultatenTegenstander = resultatenZwart(ctx.params.resultaten);
         if (resultatenTegenstander.length === ctx.params.resultaten.length) { // correcte resultaten
@@ -1509,7 +1495,7 @@ Frontend: o_o_o.js
                         [ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.speler])
                         .patch({
                             witZwart: db.WIT,
-                            resultaat: ctx.params.resultaten.substring(0,1), // TODO verwijderen
+                            resultaat: ctx.params.resultaten.substring(0,1), // TODO verwijderen 0.8.73
                             resultaten: ctx.params.resultaten})) {
                         aantal++;
                     }
@@ -1517,7 +1503,7 @@ Frontend: o_o_o.js
                         [ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.tegenstander])
                         .patch({
                             witZwart: db.ZWART,
-                            resultaat: resultatenTegenstander.substring(0,1), // TODO verwijderen
+                            resultaat: resultatenTegenstander.substring(0,1), // TODO verwijderen 0.8.73
                             resultaten: resultatenTegenstander})) {
                         aantal++;
                     }
@@ -1539,8 +1525,8 @@ Frontend: o_o_o.js
         let aantal = 0;
         if (gebruiker.juisteRechten(db.BEHEERDER)) {
             const resultaten = await Uitslag.query()
-                // TODO resultaten ingevuld
-                .whereIn("uitslag.resultaat", [db.WINST, db.VERLIES, db.REMISE])
+                .whereIn(fn("substring", ref("uitslag.resultaten"), 1, 1),
+                    [db.WINST, db.VERLIES, db.REMISE])
                 .where("uitslag.clubCode", ctx.params.club)
                 .where("uitslag.seizoen", ctx.params.seizoen)
                 .where("uitslag.teamCode", ctx.params.competitie)
@@ -1730,6 +1716,7 @@ const teamLeiders = new Map([ // TODO synchroniseren met browser
     ["v1", 8950876], // Jos Albers
     ["v2", 97]]);    // wie o wie?
 
+// TODO verplaatsen naar db.js en db.cjs
 async function gebruikerRechten(uuid) {
     const dader = await Gebruiker.query()
         .findById(uuid)

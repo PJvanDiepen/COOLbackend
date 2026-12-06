@@ -13,8 +13,9 @@ import * as zyq from "./zyq.js";
     for (const apiCall of apiLijst) {
         const url = apiCall
             .replace(":uuid", zyq.uuidToken)
-            .replace(":club", 0) // TODO niet uitsluitend de Waagtoren
+            .replace(":club", 0)
             .replace(":seizoen", zyq.ditSeizoen)
+            .replace(":competitie", "int")
             .replace(":datum", zyq.datumSQL());
         lijst.append(html.rij(html.tabblad(url)));
     }

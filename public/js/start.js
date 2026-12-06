@@ -26,9 +26,10 @@ import * as zyq from "./zyq.js";
         menuKeuzes.push(
             [db.IEDEREEN, "Ranglijst", `./Swiss/Rapid${o_o_o.seizoen}/`]);
     } else {
-    menuKeuzes.push(
-        [db.IEDEREEN, `Ranglijst na ronde ${vorigeRonde()}`,"ranglijst.html"], // menu0
-        [db.IEDEREEN, `Uitslagen ronde ${vorigeRonde()}`,"ronde.html"]); // menu1
+        const ronde = vorigeRonde();
+        menuKeuzes.push(
+            [db.IEDEREEN, `Ranglijst na ronde ${ronde}`,`ranglijst.html?ronde=${ronde}`], // menu0
+            [db.IEDEREEN, `Uitslagen ronde ${ronde}`,`ronde.html?ronde=${ronde}`]); // menu1
     }
     if (volgendeRonde()) { // menu2 TODO Definitieve indeling
         menuKeuzes.push([db.GEREGISTREERD, `Voorlopige indeling ronde ${volgendeRonde()}`, "indelen.html"]); // menu2

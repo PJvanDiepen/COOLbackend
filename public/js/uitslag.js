@@ -7,7 +7,7 @@ import { o_o_o, init, competitieTitel, rondeGegevens } from "./o_o_o.js"
 import * as zyq from "./zyq.js";
 /*
     verwerk ronde=<rondeNummer>
-           &resultaten=<resultaten> TODO uit database
+           &resultaten=<resultaten>
            &wit=<knsbNummer>
 
     terug naar ronde.html
@@ -15,7 +15,6 @@ import * as zyq from "./zyq.js";
 const AANTAL_RESULTATEN = 2; // uitslag.resultaten varchar(9) TODO aantal resultaten volgens reglement
 const rondeNummer = Number(html.params.get("ronde"));
 const resultaten = html.params.get("resultaten").split("");
-console.log(resultaten);
 const speler = Number(html.params.get("wit"));
 
 
@@ -34,7 +33,7 @@ const speler = Number(html.params.get("wit"));
         for (let i = 0; i < resultaten.length; i++) {
             if (i % 2 === 0) { // speler met wit en tegenstander met zwart
                 lijst.append(html.rij(
-                    i ? "" : uitslag.bordNummer,
+                    i === 0 ? uitslag.bordNummer : "",
                     zyq.naarSpeler({knsbNummer: speler, naam: uitslag.wit}),
                     zyq.naarSpeler({knsbNummer: uitslag.tegenstanderNummer, naam: uitslag.zwart}),
                     db.resultaatInvullen.get(resultaten[i])));
@@ -81,14 +80,11 @@ const speler = Number(html.params.get("wit"));
         });
     }
     html.id("opslaan").addEventListener("click", async function () {
-        const mutaties = await zyq.serverFetch(`/${zyq.uuidToken}/${o_o_o.club}/${o_o_o.seizoen}/${o_o_o.competitie}` +
-            `/${rondeNummer}/${speler}/uitslag/${uitslag.tegenstanderNummer}/${resultaten.join("")}`);
-        if (mutaties) {
-            html.anderePagina(`ronde.html?ronde=${rondeNummer}&wit=${speler}&zwart=${uitslag.tegenstanderNummer}`);
-        } else {
-
+        if (await zyq.serverFetch(`/${zyq.uuidToken}/${o_o_o.club}/${o_o_o.seizoen}/${o_o_o.competitie}` +
+            `/${rondeNummer}/${speler}/uitslag/${resultaten.join("")}/${uitslag.tegenstanderNummer}`)) {
+            html.anderePagina(
+                `ronde.html?ronde=${rondeNummer}&wit=${speler}&zwart=${uitslag.tegenstanderNummer}`);
         }
-
     });
 })();
 
