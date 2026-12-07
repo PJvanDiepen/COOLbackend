@@ -16,8 +16,9 @@ import * as zyq from "./zyq.js";
     await init();
     competitieTitel();
     const rondeNummer = Number(html.params.get("ronde"));
-    html.menu(zyq.gebruiker.mutatieRechten,[db.WEDSTRIJDLEIDER, "Rondenlijst", function () {
-        html.anderePagina("rondenlijst.html");
+    html.menu(zyq.gebruiker.mutatieRechten,
+        [db.IEDEREEN, `Rondenlijst na ronde ${rondeNummer}`, function () {
+        html.anderePagina(`rondenlijst.html?ronde=${rondeNummer}`);
     }]);
     await teamSelecteren(o_o_o.competitie);
     await rondeSelecteren(o_o_o.competitie, rondeNummer);

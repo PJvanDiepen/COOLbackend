@@ -7,6 +7,7 @@ import { ranglijst } from "./reglement.js";
 
 
 import * as zyq from "./zyq.js";
+import {REMISE, VERLIES, WINST} from "./db.js";
 
 /*
     verwerk ronde=<rondeNummer>
@@ -15,7 +16,7 @@ import * as zyq from "./zyq.js";
 (async function() {
     await init();
     competitieTitel();
-    const rondeNummer = Number(html.params.get("ronde")) || o_o_o.vorigeRonde || 1;
+    const rondeNummer = Number(html.params.get("ronde"));
     html.menu(zyq.gebruiker.mutatieRechten,[]);
     html.id("kop").textContent =
         `${db.seizoenVoluit(o_o_o)}${html.SCHEIDING}rondenlijst na ronde ${rondeNummer}`;
@@ -41,13 +42,12 @@ function rondeNummers(aantalRonden) {
 function rondenPerSpeler(speler, spelers, aantalRonden) {
     const ronden = [];
     for (let i = 1; i <= aantalRonden; i++) {
-        const [kleur, tegenstander, resultaat] = speler.tegenstander(i);
+        const [kleur, tegenstander, score] = speler.tegenstander(i);
         if (tegenstander) {
             const rangnummer = 1 + spelers.findIndex(function (tegen) {
                 return tegen.knsbNummer === tegenstander;
             });
-            const score = resultaat === 2 ? db.WINST : resultaat ? db.REMISE : db.VERLIES;
-            ronden.push(`${rangnummer}${kleur ? "z" : "w"}${score}`);
+            ronden.push(`${rangnummer}${kleur ? "z" : "w"}${["0","1","½","¾","¼"][score]}`);
         } else {
             ronden.push("");
         }

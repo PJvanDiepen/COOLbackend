@@ -1,6 +1,7 @@
 "use strict";
 
 import * as html from "./html.js";
+import * as db from "./db.js";
 import { init } from "./o_o_o.js";
 
 import * as zyq from "./zyq.js";
@@ -15,7 +16,7 @@ import * as zyq from "./zyq.js";
             .replace(":uuid", zyq.uuidToken)
             .replace(":club", 0)
             .replace(":seizoen", zyq.ditSeizoen)
-            .replace(":competitie", "int")
+            .replace(":competitie", db.INTERNE_COMPETITIE)
             .replace(":datum", zyq.datumSQL());
         lijst.append(html.rij(html.tabblad(url)));
     }

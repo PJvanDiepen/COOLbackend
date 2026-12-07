@@ -188,7 +188,7 @@ end;
 $$
 delimiter ;
 
-drop function totalen; -- 0-0-0.nl versie 0.8.71
+drop function totalen; -- 0-0-0.nl versie 0.8.73
 
 delimiter $$
 create function totalen(clubCode int, seizoen char(4), competitie char(3), ronde int, datum date, versie int, knsbNummer int)
@@ -220,6 +220,7 @@ begin
     declare externePartijen int default 0;
     declare minimumInternePartijen int default 0;
     declare laatsteKleur int; -- 0 = wit, 1 = zwart
+    declare score int; -- 0 = 0, 1 = 1, 2 = ½, 3 = ¾, 4 = ¼
     declare teamCode char(3);
     declare rondeNummer int;
     declare partij char(1);
@@ -250,25 +251,34 @@ begin
         end if;
         if partij = 'i' and resultaten = '0' then
             set verliesIntern = verliesIntern + 1;
+            set score = 0;
 		elseif partij = 'i' and resultaten = '00' then
             set verliesIntern = verliesIntern + 2;
+            set score = 0;
 		elseif partij = 'i' and resultaten = '½' then
             set remiseIntern = remiseIntern + 1;
+            set score = 2; -- ½
         elseif partij = 'i' and resultaten = '½½' then
-            set remiseIntern = remiseIntern + 2; 
+            set remiseIntern = remiseIntern + 2;
+            set score = 2; -- ½
         elseif partij = 'i' and resultaten = '1' then
             set winstIntern = winstIntern + 1;
+            set score = 1;
         elseif partij = 'i' and resultaten = '11' then
             set winstIntern = winstIntern + 2;            
+            set score = 1;
         elseif partij = 'i' and resultaten in('0½', '½0') then
             set verliesIntern = verliesIntern + 1;
             set remiseIntern = remiseIntern + 1;
+            set score = 4; -- ¼
 		elseif partij = 'i' and resultaten in('01', '10') then
             set verliesIntern = verliesIntern + 1;
             set winstIntern = winstIntern + 1;
+            set score = 2; -- ½ 
 		elseif partij = 'i' and resultaten in ('1½', '½1') then
             set winstIntern = winstIntern + 1;
             set remiseIntern = remiseIntern + 1;
+            set score = 3; -- ¾
         elseif partij = 'a' then
             set afzeggingen = afzeggingen + 1;
         elseif partij = 'o' then
@@ -306,7 +316,7 @@ begin
             set zwartExtern = zwartExtern + 1;
         end if;
         if partij = 'i' then 
-            set tegenstanders = concat(tegenstanders, ' ', rondeNummer, ' ', laatsteKleur, ' ', tegenstander);
+            set tegenstanders = concat(tegenstanders, ' ', rondeNummer, ' ', laatsteKleur, ' ', tegenstander, ' ', score);
         end if;
         set totaal = totaal + punten(clubCode, seizoen, teamCode, versie, eigenWaardeCijfer, partij, tegenstander, resultaten);
     end loop;

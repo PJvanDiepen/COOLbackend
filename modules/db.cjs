@@ -602,7 +602,7 @@ const INGEDEELD            = "y"; // na handmatig indelen en aanmelden voor inte
 // uitslag.witZwart char(1)
 const WIT = "w";
 const ZWART = "z";
-// uitslag.resultaat char(1)
+// uitslag.resultaten varchar(9)
 const REMISE = "½";
 const WINST = "1";
 const VERLIES = "0";

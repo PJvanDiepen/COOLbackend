@@ -75,6 +75,11 @@ async function uitslagenRonde(rondeNummer, wit, zwart, lijst) {
     }
 }
 
+function resultaatRevanche(resultaat) {
+    return db.resultaatInvullen.get(
+        resultaat === db.WINST ? db.VERLIES : resultaat === db.VERLIES ? db.WINST : resultaat);
+}
+
 function uitslagWijzigen(rondeNummer, uitslag, resultaat) {
     return resultatenInvullen(uitslag)
         ? html.naarPaginaEnTerug(
@@ -87,14 +92,9 @@ function uitslagWijzigen(rondeNummer, uitslag, resultaat) {
 function resultatenInvullen(uitslag)  {
     if (zyq.gebruiker.mutatieRechten >= db.WEDSTRIJDLEIDER) {
         return true;
-    } else if (zyq.gebruiker.mutatieRechten >= db.GEREGISTREERD && uitslag.resultaat === "") { // indien nog geen resultaat
+    } else if (zyq.gebruiker.mutatieRechten >= db.GEREGISTREERD) {
         return uitslag.knsbNummer === zyq.gebruiker.knsbNummer || uitslag.tegenstanderNummer === zyq.gebruiker.knsbNummer;
     } else {
         return false;
     }
-}
-
-function resultaatRevanche(resultaat) {
-    return db.resultaatInvullen.get(
-        resultaat === db.WINST ? db.VERLIES : resultaat === db.VERLIES ? db.WINST : resultaat);
 }

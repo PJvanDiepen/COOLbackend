@@ -47,10 +47,11 @@ totalen
 [17] witExtern
 [18] zwartExtern
 [19] minimumPartijenGeleden
-tegenstanders met n = 0, 3, 6, enzovoort
+tegenstanders met n = 0, 4, 8, enzovoort
 [20 + n] rondeNummer
-[21 + n] kleur (0 = wit, 1 = zwart)
+[21 + n] laatsteKleur (0 = wit, 1 = zwart)
 [22 + n] tegenstander
+[23 + n] score (0 = 0, 1 = 1, 2 = ½, 3 = ¾, 4 = ¼)
 einde indien rondeNummer = 0
 
 TODO spelerTotalen moeten compleet zijn tot een bepaalde datum en rondeNummer inclusief de tellingen, dat moet op server geregeld worden
@@ -194,7 +195,7 @@ function spelerTotalen(speler) {
             if (totalen[i + 2] === tegenstander.knsbNummer) { // indien zelfde tegenstander
                 j = i;
             }
-            i = i + 3; // volgende rondeNummer, kleur (0 = wit, 1 = zwart) en knsbNummer
+            i = i + 4; // rondeNummer, laatstKleur, knsbNummer en score
         }
         return j; // vorigeKeer zelfde tegenstander of 0
     }
@@ -208,7 +209,7 @@ function spelerTotalen(speler) {
             } else {
                 partijenGeleden++; // andere tegenstander
             }
-            i = i + 3; // volgende rondeNummer, kleur (0 = wit, 1 = zwart) en knsbNummer
+            i = i + 4; // rondeNummer, laatstKleur, knsbNummer en score
         }
         if (partijenGeleden < minimumPartijenGeleden()) {
             console.log(`${naam} speelde ${partijenGeleden} partijen geleden tegen ${tegenstander.naam}`);
@@ -217,12 +218,23 @@ function spelerTotalen(speler) {
         return true; // mag weerTegen
     }
 
+    function tegenstander(rondeNummer) {
+        let i = 20;
+        while (totalen[i]) { // indien rondeNummer
+            if (totalen[i] === rondeNummer) {
+                return [totalen[i + 1], totalen[i + 2], totalen[i + 3]];
+            }
+            i = i + 4; // rondeNummer, laatstKleur, knsbNummer en score
+        }
+        return [-1, 0, -1]; // geen tegenstander
+    }
+
     function vorigeKleur() {
         let i = 20;
         let kleur = -1;
         while (totalen[i]) { // indien rondeNummer
             kleur = totalen[i + 1];
-            i = i + 3; // volgende rondeNummer, kleur (0 = wit, 1 = zwart) en knsbNummer
+            i = i + 4; // rondeNummer, laatstKleur, knsbNummer en score
         }
         return kleur;
     }
@@ -287,6 +299,7 @@ function spelerTotalen(speler) {
         minimumPartijenGeleden,
         tegen,
         weerTegen,
+        tegenstander,
         vorigeKleur,
         metWit
     });
