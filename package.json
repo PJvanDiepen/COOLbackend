@@ -1,7 +1,7 @@
 {
   "name": "cool_backend",
-  "version": "0.8.71",
-  "description": "Backend for 0-0-0.nl",
+  "version": "0.8.72",
+  "description": "COOLbackend for 0-0-0.nl",
   "main": "app.js",
   "scripts": {
     "start": "node app"

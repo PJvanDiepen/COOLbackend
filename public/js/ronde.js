@@ -53,30 +53,23 @@ async function uitslagenRonde(rondeNummer, wit, zwart, lijst) {
         lijst.append(html.rij("nog", "geen", "uitslagen", ""));
     } else {
         for (const uitslag of uitslagen) {
-            if (uitslag.resultaten.length < 1) {
+            const resultaat = uitslag.resultaten === " " || uitslag.resultaten === ""
+                ? "..-.."
+                : db.resultaatInvullen.get(uitslag.resultaten[0]);
+            const eersteResultaat = uitslagWijzigen(rondeNummer, uitslag, resultaat);
+            html.verwerkt(eersteResultaat, uitslag.knsbNummer === wit || uitslag.tegenstanderNummer === zwart);
+            lijst.append(html.rij(
+                uitslag.bordNummer,
+                zyq.naarSpeler({knsbNummer: uitslag.knsbNummer, naam: uitslag.wit}),
+                zyq.naarSpeler({knsbNummer: uitslag.tegenstanderNummer, naam: uitslag.zwart}),
+                eersteResultaat));
+            // TODO meer dan 2 resultaten zie uitslag.js
+            if (uitslag.resultaten.length > 1) {
                 lijst.append(html.rij(
-                    uitslag.bordNummer,
-                    zyq.naarSpeler({knsbNummer: uitslag.knsbNummer, naam: uitslag.wit}),
+                    "",
                     zyq.naarSpeler({knsbNummer: uitslag.tegenstanderNummer, naam: uitslag.zwart}),
-                    uitslagWijzigen(rondeNummer, uitslag, "..-..")));
-            } else {
-                const eersteResultaat =
-                    uitslagWijzigen(rondeNummer, uitslag, db.resultaatInvullen.get(uitslag.resultaten[0]));
-                html.verwerkt(eersteResultaat, uitslag.knsbNummer === wit || uitslag.tegenstanderNummer === zwart);
-                lijst.append(html.rij(
-                    uitslag.bordNummer,
                     zyq.naarSpeler({knsbNummer: uitslag.knsbNummer, naam: uitslag.wit}),
-                    zyq.naarSpeler({knsbNummer: uitslag.tegenstanderNummer, naam: uitslag.zwart}),
-                    eersteResultaat));
-                if (uitslag.resultaten.length > 1) {
-                    const tweedeResultaat =
-                        uitslagWijzigen(rondeNummer, uitslag, resultaatRevanche(uitslag.resultaten[1]));
-                    lijst.append(html.rij(
-                        "",
-                        zyq.naarSpeler({knsbNummer: uitslag.tegenstanderNummer, naam: uitslag.zwart}),
-                        zyq.naarSpeler({knsbNummer: uitslag.knsbNummer, naam: uitslag.wit}),
-                        tweedeResultaat));
-                }
+                    uitslagWijzigen(rondeNummer, uitslag, resultaatRevanche(uitslag.resultaten[1]))));
             }
         }
     }

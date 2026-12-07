@@ -1645,7 +1645,9 @@ async function mutatie(gebruiker, ctx, aantal, invloed) {
         await Mutatie.query().insert({
             knsbNummer: gebruiker.dader.knsbNummer,
             volgNummer: uniekeMutaties,
-            url: ctx.request.url.substring(38).replace("%C2%BD", db.REMISE), // zonder uuid en TODO "%20" vervangen door spatie?
+            url: ctx.request.url.substring(38) // zonder uuid
+                .replace("%C2%BD", db.REMISE)
+                .replace("%20", " "),
             aantal: aantal,
             invloed: invloed});
     }
@@ -1827,16 +1829,20 @@ function nietInvallen(speler, team, datum, reden) {
  * @returns {string} de resultaten van het zwart
  */
 function resultatenZwart(resultatenWit) {
-    const resultaatWit = resultatenWit.split("");
-    const resultaatZwart = [];
-    for (const resultaat of resultaatWit) {
-        if (resultaat === db.WINST) {
-            resultaatZwart.push(db.VERLIES);
-        } else if (resultaat === db.REMISE) {
-            resultaatZwart.push(db.REMISE);
-        } else if (resultaat === db.VERLIES) {
-            resultaatZwart.push(db.WINST);
+    if (resultatenWit === " ") {
+        return " ";
+    } else {
+        const resultaatWit = resultatenWit.split("");
+        const resultaatZwart = [];
+        for (const resultaat of resultaatWit) {
+            if (resultaat === db.WINST) {
+                resultaatZwart.push(db.VERLIES);
+            } else if (resultaat === db.REMISE) {
+                resultaatZwart.push(db.REMISE);
+            } else if (resultaat === db.VERLIES) {
+                resultaatZwart.push(db.WINST);
+            }
         }
+        return resultaatZwart.join("");
     }
-    return resultaatZwart.join("");
 }
