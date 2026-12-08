@@ -1,4 +1,4 @@
-# 0-0-0 versie 0.8.72
+# 0-0-0 versie 0.8.73
 
 Dit is de actuele versie van 0-0-0, die voorlopig uitsluitend de [interne competitie](https://www.waagtoren.nl/4-senioren/interne-competitie/interne-informatie/) 
 van schaakvereniging de Waagtoren verwerkt.
@@ -7,7 +7,7 @@ Problemen of vragen kan je melden in een e-mail naar pvdiepen@gmail.com
 of als [issue](https://github.com/PJvanDiepen/COOLbackend/issues) op GitHub.
 De documentatie beschrijft voorlopig alleen de [database](./doc/database.md) en [ontwerpbeslissingen](./doc/ontstaan.md).
 
-# 0-0-0 versie 0.8.73
+# 0-0-0 versie 0.8.74
 
 Het is de bedoeling dat in de volgende versie van 0-0-0 de volgende problemen zijn opgelost:
 

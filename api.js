@@ -557,7 +557,6 @@ Frontend: o_o_o.js
                 {wit: ref("wit.naam")},
                 "uitslag.tegenstanderNummer",
                 {zwart: ref("zwart.naam")},
-                "resultaat", // TODO verwijderen 0.8.72
                 "resultaten")
             .join("persoon as wit", "uitslag.knsbNummer", "wit.knsbNummer")
             .join("persoon as zwart", "uitslag.tegenstanderNummer", "zwart.knsbNummer")
@@ -1111,7 +1110,6 @@ Frontend: o_o_o.js
                     partij: meedoen ? ctx.params.partij : db.NIET_MEEDOEN,
                     witZwart: "",
                     tegenstanderNummer: 0,
-                    resultaat: "", // TODO verwijderen 0.8.73
                     resultaten: "",
                     datum: ctx.params.datum,
                     competitie: ctx.params.competitie
@@ -1146,7 +1144,6 @@ Frontend: o_o_o.js
                 partij: ctx.params.partij,
                 witZwart: "",
                 tegenstanderNummer: 0,
-                resultaat: "", // TODO verwijderen 0.8.73
                 resultaten: "",
                 datum: ctx.params.datum,
                 competitie: ctx.params.competitie
@@ -1267,7 +1264,6 @@ Frontend: o_o_o.js
                     partij: witSpeler.partij === db.MEEDOEN ? db.INGEDEELD : db.TOCH_INGEDEELD, // indien NIET_MEEDOEN of PLANNING
                     witZwart: db.WIT,
                     tegenstanderNummer: ctx.params.tegenstander,
-                    resultaat: "", // TODO verwijderen 0.8.73
                     resultaten: ""})) {
                 aantal++;
                 if (await Uitslag.query().findById(
@@ -1276,7 +1272,6 @@ Frontend: o_o_o.js
                         partij: zwartSpeler.partij === db.MEEDOEN ? db.INGEDEELD : db.TOCH_INGEDEELD, // indien NIET_MEEDOEN of PLANNING
                         witZwart: db.ZWART,
                         tegenstanderNummer: ctx.params.speler,
-                        resultaat: "", // TODO verwijderen 0.8.73
                         resultaten: ""})) {
                     aantal++;
                 }
@@ -1309,7 +1304,6 @@ Frontend: o_o_o.js
                     partij: witSpeler.partij === db.INGEDEELD ? db.MEEDOEN : db.NIET_MEEDOEN, // indien TOCH_INGEDEELD
                     witZwart: "",
                     tegenstanderNummer: 0,
-                    resultaat: "", // TODO verwijderen 0.8.73
                     resultaten: ""})) {
                 aantal++;
                 if (await Uitslag.query().findById(
@@ -1318,7 +1312,6 @@ Frontend: o_o_o.js
                         partij: zwartSpeler.partij === db.INGEDEELD ? db.MEEDOEN : db.NIET_MEEDOEN, // indien TOCH_INGEDEELD
                         witZwart: "",
                         tegenstanderNummer: 0,
-                        resultaat: "", // TODO verwijderen 0.8.73
                         resultaten: ""})) {
                     aantal++;
                 }
@@ -1344,7 +1337,6 @@ Frontend: o_o_o.js
                     partij: db.INTERNE_PARTIJ,
                     witZwart: db.WIT,
                     tegenstanderNummer: ctx.params.tegenstanderNummer,
-                    resultaat: "", // TODO verwijderen 0.8.73
                     resultaten: ""})) {
                 aantal++;
                 if (await Uitslag.query().findById(
@@ -1353,7 +1345,6 @@ Frontend: o_o_o.js
                         partij: db.INTERNE_PARTIJ,
                         witZwart: db.ZWART,
                         tegenstanderNummer: ctx.params.speler,
-                        resultaat: "", // TODO verwijderen 0.8.73
                         resultaten: ""})) {
                     aantal++;
                 }
@@ -1448,7 +1439,6 @@ Frontend: o_o_o.js
                     partij: db.MEEDOEN,
                     witZwart: "",
                     tegenstanderNummer: 0,
-                    resultaat: "", // TODO verwijderen 0.8.73
                     resultaten: ""});
             const afzeggen = await Uitslag.query()
                 .where("uitslag.clubCode", ctx.params.club)
@@ -1460,7 +1450,6 @@ Frontend: o_o_o.js
                     partij: db.NIET_MEEDOEN,
                     witZwart: "",
                     tegenstanderNummer: 0,
-                    resultaat: "", // TODO verwijderen 0.8.73
                     resultaten: ""});
             aantal = aanmelden + afzeggen;
             await mutatie(gebruiker, ctx, aantal, db.OPNIEUW_INDELEN);
@@ -1495,7 +1484,6 @@ Frontend: o_o_o.js
                         [ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.speler])
                         .patch({
                             witZwart: db.WIT,
-                            resultaat: ctx.params.resultaten.substring(0,1), // TODO verwijderen 0.8.73
                             resultaten: ctx.params.resultaten})) {
                         aantal++;
                     }
@@ -1503,7 +1491,6 @@ Frontend: o_o_o.js
                         [ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.tegenstander])
                         .patch({
                             witZwart: db.ZWART,
-                            resultaat: resultatenTegenstander.substring(0,1), // TODO verwijderen 0.8.73
                             resultaten: resultatenTegenstander})) {
                         aantal++;
                     }

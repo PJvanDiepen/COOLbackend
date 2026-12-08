@@ -131,8 +131,10 @@ add CONSTRAINT fk_ronde_team
     ON DELETE NO ACTION
     ON UPDATE CASCADE;
     
-DROP TABLE IF EXISTS uitslag; -- 0-0-0.nl versie 0.8.66
+DROP TABLE IF EXISTS uitslag; -- 0-0-0.nl versie 0.8.73
 -- TODO resultaat verwijderen
+ALTER TABLE uitslag DROP COLUMN resultaat;
+
 CREATE TABLE uitslag (
     clubCode int not null,
     seizoen char(4) not null,
