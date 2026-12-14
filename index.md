@@ -11,6 +11,7 @@ De documentatie beschrijft voorlopig alleen de [database](./doc/database.md) en 
 
 Het is de bedoeling dat in de volgende versie van 0-0-0 de volgende problemen zijn opgelost:
 
+- Gebruiker zonder mutatieRechten en speler met rol #74
 - Objecten boom synchroniseren met server #49
 - Database documentatie is niet compleet #43
 - zyq.js verwijderen #45

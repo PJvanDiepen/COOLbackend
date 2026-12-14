@@ -41,13 +41,14 @@ function rondeNummers(aantalRonden) {
 
 function rondenPerSpeler(speler, spelers, aantalRonden) {
     const ronden = [];
+    const kwartScore = ["0","¼","½","¾","1"];
     for (let i = 1; i <= aantalRonden; i++) {
         const [kleur, tegenstander, score] = speler.tegenstander(i);
         if (tegenstander) {
             const rangnummer = 1 + spelers.findIndex(function (tegen) {
                 return tegen.knsbNummer === tegenstander;
             });
-            ronden.push(`${rangnummer}${kleur ? "z" : "w"}${["0","1","½","¾","¼"][score]}`);
+            ronden.push(`${rangnummer}${kleur ? "z" : "w"}${kwartScore[score]}`);
         } else {
             ronden.push("");
         }

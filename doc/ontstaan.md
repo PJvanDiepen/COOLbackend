@@ -411,7 +411,7 @@ Bij elke gebruiker horen dus meer spelers met verschillende rollen.
 Rollen van gebruikers zoals systeembeheerder en bestuurslid die niet direct bij een team, 
 competitie of seizoen horen, worden vastgelegd in een `speler` met `teamCode = rol`.
 
-Ten derde is zijn `telefoon` en `voorkeur` toegevoegd aan de tabel `gebruiker`.
+Ten vierde zijn `telefoon` en `voorkeur` toegevoegd aan de tabel `gebruiker`.
 Op deze manier kan een gebruiker zelf specificeren hoe het contact met de systeembeheerder,
 een wedstrijdleider of een teamleider verloopt.
 

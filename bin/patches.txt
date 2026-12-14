@@ -1,0 +1,6 @@
+0-0-0 versie 0.8.73 heeft patches in:
+
+reglement.js
+rondenlijst.js
+speler.js
+uitslag.js

@@ -63,9 +63,9 @@ function spelerTotalen(speler) {
     const subgroep = speler.subgroep;
     const totalen = speler.totalen.split(" ").map(Number);
     const nietTegen =
-        knsbNummer === 8350738 ? [7777715] : // Ramon Witte zegt niets tegen Richard Gooijers
-        knsbNummer === 9001586 ? [7777715] : // Abdul Rashid Ayobi spreekt geen Nederlands tegen Richard Gooijers
-        knsbNummer === 7777715 ? [8350738, 9001586] : []; // Richard Gooijers niet tegen bovenstaande spelers
+        knsbNummer === 209 ? [8350738] : // nieuw lid niet tegen Ramon Witte TODO niet hardcoded
+        knsbNummer === 210 ? [8350738] :
+        knsbNummer === 8350738 ? [209, 210] : [];
 
     let wp = 0;
     function weerstandsPuntenInvullen(weerstand) {

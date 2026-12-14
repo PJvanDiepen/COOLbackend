@@ -120,7 +120,7 @@ function internePartij(uitslag, totaal) {
     const tegenstanderKolom = zyq.naarSpeler({knsbNummer: uitslag.tegenstanderNummer, naam: uitslag.naam});
     const resultatenKolom = uitslag.resultaten.length > 1
         ? `${uitslag.witZwart} ${uitslag.resultaten[0]} ${uitslag.witZwart === "w" ? "z" : "w"} ${uitslag.resultaten[1]}`
-        : `${uitslag.witZwart} ${uitslag.resultaten[0]}`
+        : `${uitslag.witZwart} ${uitslag.resultaten.length < 1 ? "?" : uitslag.resultaten[0]}`
     return html.rij(uitslag.rondeNummer, datumKolom, tegenstanderKolom, "", resultatenKolom, uitslag.punten, totaal);
 }
 

@@ -15,6 +15,9 @@ import * as zyq from "./zyq.js";
 const AANTAL_RESULTATEN = 2; // uitslag.resultaten varchar(9) TODO aantal resultaten volgens reglement
 const rondeNummer = Number(html.params.get("ronde"));
 const resultaten = html.params.get("resultaten").split("");
+if (resultaten.length === 0) {
+    resultaten[0] = " ";
+}
 const speler = Number(html.params.get("wit"));
 
 
@@ -28,7 +31,7 @@ const speler = Number(html.params.get("wit"));
         `/${o_o_o.club}/${o_o_o.seizoen}/${o_o_o.competitie}/${rondeNummer}/ronde`); // actuele situatie
     const uitslag = eenUitslag(uitslagen, speler);
     if (uitslagen.length === 0) {
-        lijst.append(html.rij("nog", "geen", "uitslagen", ""));
+        lijst.append(html.rij("nog", "geen", "uitslagen", "")); // TODO kan toch niet?
     } else {
         for (let i = 0; i < resultaten.length; i++) {
             if (i % 2 === 0) { // speler met wit en tegenstander met zwart
