@@ -2,7 +2,7 @@
 
 import * as html from "./html.js";
 import * as db from "./db.js";
-import { o_o_o, init, competitieTitel, teamSelecteren, rondeSelecteren, laatsteUitslagenRonde } from "./o_o_o.js"
+import { o_o_o, init, competitieTitel, teamSelecteren, rondeSelecteren } from "./o_o_o.js"
 import { ranglijst } from "./reglement.js";
 
 import * as zyq from "./zyq.js";
@@ -15,9 +15,10 @@ import * as zyq from "./zyq.js";
 (async function() {
     await init();
     competitieTitel();
-    const rondeNummer = Number(html.params.get("ronde")) || laatsteUitslagenRonde() || 1;
-    await html.menu(zyq.gebruiker.mutatieRechten,[db.WEDSTRIJDLEIDER_O, "Rondenlijst", function () {
-        html.anderePagina("rondenlijst.html");
+    const rondeNummer = Number(html.params.get("ronde"));
+    html.menu(zyq.gebruiker.mutatieRechten,
+        [db.IEDEREEN, `Rondenlijst na ronde ${rondeNummer}`, function () {
+        html.anderePagina(`rondenlijst.html?ronde=${rondeNummer}`);
     }]);
     await teamSelecteren(o_o_o.competitie);
     await rondeSelecteren(o_o_o.competitie, rondeNummer);

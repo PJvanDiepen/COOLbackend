@@ -51,7 +51,7 @@ export const gebruiker = {}; // gebruikerVerwerken
  */
 export async function gebruikerVerwerken() {
     if (uuidActiveren && uuidActiveren === uuidToken) {
-        await serverFetch(`/${uuidToken}/activeer`); // TODO overbodig!!!
+        await serverFetch(`/${uuidToken}/activeer`);
         localStorage.setItem("o_o_o", uuidToken);
     }
     if (uuidToken) {
@@ -155,7 +155,6 @@ export function naarTeam(uitslag) {
     return htmlLink(`team.html?team=${uitslag.teamCode}#ronde${uitslag.rondeNummer}`, db.wedstrijdVoluit(u));
 }
 
-// TODO vereenvoudigen
 export function tijdGeleden(jsonDatum) {
     const seconden = (new Date() - new Date(jsonDatum)) / 1000;
     if (seconden < 60) {
@@ -185,7 +184,6 @@ export function tijdGeleden(jsonDatum) {
     }
 }
 
-// TODO vereenvoudigen zie stickchess.js
 export function datumLeesbaar(object) {
     const datum = new Date(object.datum);
     return `${voorloopNul(datum.getDate())}-${voorloopNul(datum.getMonth()+1)}-${datum.getFullYear()}`;
@@ -198,7 +196,7 @@ export function datumLeesbaar(object) {
  *
  * @param jsonDatum of vandaag
  * @param dagen optellen bij gegeven datum
- * @returns {string} jjjj-mm-dd eventueel met voorloopNul voor maand en dag
+ * @returns {string} jjjj-mm-dd evenetueel met voorloopNul voor maand en dag
  */
 export function datumSQL(jsonDatum = null, dagen = 0) {
     const datum = jsonDatum ? new Date(jsonDatum) : new Date();

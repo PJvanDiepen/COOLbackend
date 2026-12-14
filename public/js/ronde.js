@@ -10,17 +10,17 @@ import * as zyq from "./zyq.js";
     verwerk ronde=<rondeNummer>
            &wit=<knsbNummer>
            &zwart=<knsbNummer>
-           &uitslag=<uitslag wit>
  */
 (async function() {
     await init();
     competitieTitel();
     o_o_o.team = o_o_o.competitie;
-    const rondeNummer = Number(html.params.get("ronde")) || 1;
-    html.menu(zyq.gebruiker.mutatieRechten,[db.BEHEERDER_O, `ranglijst na ronde ${rondeNummer}`, function() {
-            html.anderePagina(`ranglijst.html?ronde=${rondeNummer}`);
-        }],
-        [db.ONTWIKKELAAR_O, `backup uitslagen ronde ${rondeNummer}` , async function () {
+    const rondeNummer = Number(html.params.get("ronde"));
+    const wit = Number(html.params.get("wit"));
+    const zwart = Number(html.params.get("zwart"));
+
+    html.menu(zyq.gebruiker.mutatieRechten,
+        [db.ONTWIKKElAAR, `backup uitslagen ronde ${rondeNummer}` , async function () {
             zyq.backupSQL("uitslag", await zyq.serverFetch(
                 `/${o_o_o.club}/${o_o_o.seizoen}/${o_o_o.team}/${rondeNummer}/backup/uitslagen/${rondeNummer}`));
         }],
@@ -41,62 +41,58 @@ import * as zyq from "./zyq.js";
             }
         }]);
     await rondeSelecteren(o_o_o.competitie, rondeNummer);
-    await uitslagenRonde(rondeNummer, html.id("uitslagen"));
-    html.id("kop").textContent = "Voorlopig geen kop";  // TODO voorlopig
-        // `Ronde ${rondeNummer}${html.SCHEIDING}${zyq.datumLeesbaar(rondeGegevens(o_o_o.team, rondeNummer))}`;
+    await uitslagenRonde(rondeNummer, wit, zwart, html.id("uitslagen"));
+    html.id("kop").textContent =
+        `Ronde ${rondeNummer}${html.SCHEIDING}${zyq.datumLeesbaar(rondeGegevens(o_o_o.team, rondeNummer))}`;
 })();
 
-async function uitslagenRonde(rondeNummer, lijst) {
-    const gewijzigd = await uitslagMutatie(rondeNummer);
+async function uitslagenRonde(rondeNummer, wit, zwart, lijst) {
     const uitslagen = await zyq.serverFetch(
         `/${o_o_o.club}/${o_o_o.seizoen}/${o_o_o.competitie}/${rondeNummer}/ronde`); // actuele situatie
-    if (uitslagen.length > 0) {
+    if (uitslagen.length === 0) {
+        lijst.append(html.rij("nog", "geen", "uitslagen", ""));
+    } else {
         for (const uitslag of uitslagen) {
-            const resultaatKolom = resultaatSelecteren(rondeNummer, uitslag);
-            html.verwerkt(resultaatKolom, uitslag.knsbNummer === gewijzigd.wit && uitslag.tegenstanderNummer === gewijzigd.zwart);
+            const resultaat = uitslag.resultaten === " " || uitslag.resultaten === ""
+                ? "..-.."
+                : db.resultaatInvullen.get(uitslag.resultaten[0]);
+            const eersteResultaat = uitslagWijzigen(rondeNummer, uitslag, resultaat);
+            html.verwerkt(eersteResultaat, uitslag.knsbNummer === wit || uitslag.tegenstanderNummer === zwart);
             lijst.append(html.rij(
                 uitslag.bordNummer,
                 zyq.naarSpeler({knsbNummer: uitslag.knsbNummer, naam: uitslag.wit}),
                 zyq.naarSpeler({knsbNummer: uitslag.tegenstanderNummer, naam: uitslag.zwart}),
-                resultaatKolom));
+                eersteResultaat));
+            // TODO meer dan 2 resultaten zie uitslag.js
+            if (uitslag.resultaten.length > 1) {
+                lijst.append(html.rij(
+                    "",
+                    zyq.naarSpeler({knsbNummer: uitslag.tegenstanderNummer, naam: uitslag.zwart}),
+                    zyq.naarSpeler({knsbNummer: uitslag.knsbNummer, naam: uitslag.wit}),
+                    uitslagWijzigen(rondeNummer, uitslag, resultaatRevanche(uitslag.resultaten[1]))));
+            }
         }
-    } else {
-        lijst.append(html.rij("nog", "geen", "uitslagen", ""));
     }
 }
 
-/*
-    verwerk &ronde=<rondeNummer>&wit=<wit>&zwart=<zwart>&uitslag=<uitslag>
- */
-async function uitslagMutatie(rondeNummer) {
-    const wit = html.params.get("wit");
-    const zwart = html.params.get("zwart");
-    const uitslag = html.params.get("uitslag");
-    if (wit && zwart && uitslag) {
-        const mutaties = await zyq.serverFetch(
-            `/${zyq.uuidToken}/${o_o_o.club}/${o_o_o.seizoen}/${o_o_o.competitie}/${rondeNummer}/${wit}/uitslag/${zwart}/${uitslag}`);
-    }
-    return {wit: Number(wit), zwart: Number(zwart)};
+function resultaatRevanche(resultaat) {
+    return db.resultaatInvullen.get(
+        resultaat === db.WINST ? db.VERLIES : resultaat === db.VERLIES ? db.WINST : resultaat);
 }
 
-function resultaatSelecteren(rondeNummer, uitslag) {
-    if (uitslagWijzigen(uitslag)) {
-        const knop = document.createElement("select");
-        html.selectie(knop, uitslag.resultaat, db.resultaatSelecteren(uitslag), function (resultaat) {
-            html.zelfdePagina(`ronde=${rondeNummer}&wit=${uitslag.knsbNummer}&zwart=${uitslag.tegenstanderNummer}&uitslag=${resultaat}`);
-        });
-        return knop;
-    } else {
-        return db.resultaatInvullen.get(uitslag.resultaat);
-    }
+function uitslagWijzigen(rondeNummer, uitslag, resultaat) {
+    return resultatenInvullen(uitslag)
+        ? html.naarPaginaEnTerug(
+            `uitslag.html?ronde=${rondeNummer}&resultaten=${uitslag.resultaten}&wit=${uitslag.knsbNummer}`,
+            resultaat)
+        : resultaat;
 }
 
-function uitslagWijzigen(uitslag)  {
-    if (o_o_o.seizoen !== zyq.ditSeizoen) { // vorig seizoen nooit wijzigen
-        return false;
-    } else if (zyq.gebruiker.mutatieRechten >= db.WEDSTRIJDLEIDER_O) {
+// TODO zie api.js function gebruikerRechten(uuid)
+function resultatenInvullen(uitslag)  {
+    if (zyq.gebruiker.mutatieRechten >= db.WEDSTRIJDLEIDER) {
         return true;
-    } else if (zyq.gebruiker.mutatieRechten >= db.GEREGISTREERD_O && uitslag.resultaat === "") { // indien nog geen resultaat
+    } else if (zyq.gebruiker.mutatieRechten >= db.GEREGISTREERD) {
         return uitslag.knsbNummer === zyq.gebruiker.knsbNummer || uitslag.tegenstanderNummer === zyq.gebruiker.knsbNummer;
     } else {
         return false;

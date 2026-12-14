@@ -2,7 +2,7 @@
 
 import * as html from "./html.js";
 import * as db from "./db.js";
-import { o_o_o, init, competitieTitel, laatsteUitslagenRonde } from "./o_o_o.js"
+import { o_o_o, init, competitieTitel, vorigeRonde } from "./o_o_o.js"
 import { ranglijst } from "./reglement.js";
 
 import * as zyq from "./zyq.js";
@@ -10,7 +10,8 @@ import * as zyq from "./zyq.js";
 (async function() {
     await init();
     competitieTitel();
-    await html.menu(zyq.gebruiker.mutatieRechten,[db.WEDSTRIJDLEIDER_O, `agenda van ${o_o_o.naam}`, function () {
+    html.menu(zyq.gebruiker.mutatieRechten,
+        [db.WEDSTRIJDLEIDER, `agenda van ${o_o_o.naam}`, function () {
             html.anderePagina(`agenda.html?gebruiker=${o_o_o.speler}&naamGebruiker=${o_o_o.naam}`);
         }],
         [db.ONTWIKKELAAR_O, `backup uitslagen ${o_o_o.naam}` , async function () {
@@ -18,8 +19,7 @@ import * as zyq from "./zyq.js";
                 `/${o_o_o.club}/${o_o_o.seizoen}/backup/speler/${o_o_o.speler}`));
         }]);
     uitslagenSpeler(html.id("kop"), html.id("tabel"));
-    // TODO naar kolom. Verwijderd door patch met nano op 17-9-2025
-    await ratingPerMaandSpeler(html.id("ratings"), o_o_o.speler);
+    // await ratingPerMaandSpeler(html.id("ratings"), o_o_o.speler);
 })();
 
 /*
@@ -30,12 +30,12 @@ import * as zyq from "./zyq.js";
       u.witZwart,
       u.tegenstanderNummer,
       p.naam,
-      u.resultaat,
+      u.resultaten,
       u.teamCode,
       u.partij,
       r.uithuis,
       r.tegenstander,
-      punten(@seizoen, @knsbNummer, u.teamCode, u.partij, u.tegenstanderNummer, u.resultaat) as punten
+      punten(@seizoen, @knsbNummer, u.teamCode, u.partij, u.tegenstanderNummer, u.resultaten) as punten
   from uitslag u
   join persoon p on u.tegenstanderNummer = p.knsbNummer
   join ronde r on u.seizoen = r.seizoen and u.teamCode = r.teamCode and u.rondeNummer = r.rondeNummer
@@ -46,15 +46,15 @@ import * as zyq from "./zyq.js";
   */
 
 async function uitslagenSpeler(kop, lijst) {
-    const t = (await ranglijst(laatsteUitslagenRonde(), [o_o_o.speler]))[0];
+    const t = (await ranglijst(vorigeRonde(), [o_o_o.speler]))[0];
     kop.textContent = `${t.naam}${html.SCHEIDING}${db.seizoenVoluit(o_o_o)}`;
     let totaal = t.intern() ? t.startPunten() : "";
     if (t.intern() && t.eigenWaardeCijfer()) {
-        const datumKolom = "01-09-2024"; // TODO iets met datumLeesbaar;
-        lijst.append(html.rij("", datumKolom, `waardecijfer: ${t.eigenWaardeCijfer()}`, "", "", "", totaal, totaal, t.rating()));
+        lijst.append(html.rij("", "", `waardecijfer: ${t.eigenWaardeCijfer()}, rating: ${t.rating()}`, "", "", totaal, totaal));
     }
     const uitslagen = await zyq.localFetch(
         `/${o_o_o.club}/${o_o_o.seizoen}/${o_o_o.competitie}/uitslagen/${o_o_o.speler}/${o_o_o.versie}`);
+    console.log(uitslagen);
     let samenvoegen = -1; // niet samengevoegd
     for (let i = 0; i < uitslagen.length; i++) {
         if (samenvoegen < i && !db.planningInvullen.has(uitslagen[i].partij)) { // verwerken indien niet samengevoegd en geen planning
@@ -110,39 +110,50 @@ kolommen in lijst
 2. datum + link naar interne ronde indien interne ronde
 3. link naar interne tegenstander of link naar externe wedstrijd of andere tekst
 4. externe bord
-5. kleur
-6. resultaat
-7. punten
-8. voortschrijdend totaal
+5. resultaten
+6. punten
+7. voortschrijdend totaal
+8. TODO rating
  */
 function internePartij(uitslag, totaal) {
     const datumKolom = naarRonde(uitslag);
     const tegenstanderKolom = zyq.naarSpeler({knsbNummer: uitslag.tegenstanderNummer, naam: uitslag.naam});
-    return html.rij(uitslag.rondeNummer, datumKolom, tegenstanderKolom, "", uitslag.witZwart, uitslag.resultaat, uitslag.punten, totaal);
+    const resultatenKolom = uitslag.resultaten.length > 1
+        ? `${uitslag.witZwart} ${uitslag.resultaten[0]} ${uitslag.witZwart === "w" ? "z" : "w"} ${uitslag.resultaten[1]}`
+        : `${uitslag.witZwart} ${uitslag.resultaten.length < 1 ? "?" : uitslag.resultaten[0]}`
+    return html.rij(uitslag.rondeNummer, datumKolom, tegenstanderKolom, "", resultatenKolom, uitslag.punten, totaal);
 }
 
 function externePartijTijdensInterneRonde(uitslag, totaal, interneRonde) {
     const datumKolom = naarRonde(uitslag);
     const tegenstanderKolom = zyq.naarTeam(uitslag);
     const puntenKolom = interneRonde.punten + uitslag.punten;
-    return html.rij(interneRonde.rondeNummer, datumKolom, tegenstanderKolom, uitslag.bordNummer, uitslag.witZwart, uitslag.resultaat, puntenKolom, totaal);
+    return html.rij(interneRonde.rondeNummer, datumKolom, tegenstanderKolom, uitslag.bordNummer, `${uitslag.witZwart} ${uitslag.resultaten[0]}`, puntenKolom, totaal);
 }
 
 function externePartij(uitslag, totaal) {
     const datumKolom = zyq.datumLeesbaar(uitslag);
     const tegenstanderKolom = zyq.naarTeam(uitslag);
-    return html.rij("", datumKolom, tegenstanderKolom, uitslag.bordNummer, uitslag.witZwart, uitslag.resultaat, uitslag.punten, totaal);
+    return html.rij("", datumKolom, tegenstanderKolom, uitslag.bordNummer, `${uitslag.witZwart} ${uitslag.resultaten[0]}`, uitslag.punten, totaal);
 }
 
 function geenPartij(uitslag, totaal) {
     const datumKolom = naarRonde(uitslag);
-    const omschrijving = db.geenPartijInvullen.get(uitslag.partij);
-    return html.rij(uitslag.rondeNummer, datumKolom, omschrijving, "", "", "", uitslag.punten, totaal);
+    const omschrijving = geenPartijInvullen.get(uitslag.partij);
+    return html.rij(uitslag.rondeNummer, datumKolom, omschrijving, "", "", uitslag.punten, totaal);
 }
 
 function naarRonde(uitslag) {
     return html.naarPagina(`ronde.html?ronde=${uitslag.rondeNummer}`, zyq.datumLeesbaar(uitslag));
 }
+
+const geenPartijInvullen = new Map([
+    [db.AFWEZIG, "afgezegd"],
+    [db.ONEVEN, "oneven"],
+    [db.REGLEMENTAIRE_REMISE, "reglementair remise"],
+    [db.REGLEMENTAIR_VERLIES, "reglementair verlies"],
+    [db.REGLEMENTAIRE_WINST, "reglementaire winst"],
+    ["j", "niet gespeeld"]]);
 
 async function ratingPerMaandSpeler(lijst, speler) {
     const ratings = await zyq.localFetch(`/rating/${speler}`);

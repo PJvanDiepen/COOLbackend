@@ -172,7 +172,7 @@ function antwoord(params, gevraagdeData) {
  *      clubCode van de vereniging
  *  :seizoen
  *      van de interne competities en (externe) teams per vereniging
- *  :team
+ *  :team of :competitie
  *      teamCode van competitie of (extern) team
  *  :ronde
  *      rondeNummer van ronde van competitie of (extern) team
@@ -181,7 +181,7 @@ function antwoord(params, gevraagdeData) {
  *
  *  Na de vaste parameters volgt het commando van het endpoint
  *  en daarna eventueel andere parameters
- *      /:uuid/:club/:seizoen/:team/:ronde/:speler:/uitslag/:tegenstander/:resultaat
+ *      /:uuid/:club/:seizoen/:competitie/:ronde/:speler:/uitslag/:tegenstander/:resultaten
  *      enz.
  *
  *  Indien vaste parameters ontbreken staat het commando op die plek,
@@ -367,8 +367,6 @@ module.exports = function (url) {
         ctx.body = mutaties;
     });
 
-    // versie 0.8.60 had 60 endpoints
-
     // geef values zonder keys van 1 kolom -----------------------------------------------------------------------------
 
     /*
@@ -540,14 +538,14 @@ module.exports = function (url) {
     /*
     -- ronden per seizoen en competitie met aantal uitslagen TODO wordt aantalResultaten ergens gebruikt?
     with u as
-      (select seizoen, teamCode, rondeNummer, count(resultaat) aantalResultaten
-      from uitslag where clubCode = @club and seizoen = @seizoen and teamCode = @team and resultaat in ("1", "0", "½") group by rondeNummer)
+      (select seizoen, teamCode, rondeNummer, count(resultaten) aantalResultaten
+      from uitslag where clubCode = @club and seizoen = @seizoen and teamCode = @team and resultaten in ("1", "0", "½") group by rondeNummer)
     select r.*, ifnull(aantalResultaten, 0) resultaten from ronde r
     left join u on r.clubCode = u.clubCode and r.seizoen = u.seizoen and r.teamCode = u.teamCode and r.rondeNummer = u.rondeNummer
     where r.seizoen = @seizoen and r.teamCode = @team
     order by r.rondeNummer;
 
-    Frontend: zyq.js
+    Frontend: o_o_o.js
      */
     url.get("/:club/:seizoen/:competitie/ronde/selecteren", async function (ctx) {
         ctx.body = await Ronde.query()
@@ -557,8 +555,9 @@ module.exports = function (url) {
                         "uitslag.seizoen",
                         "uitslag.teamCode",
                         "uitslag.rondeNummer",
-                        {aantalResultaten: fn("count", "uitslag.resultaat")})
-                    .whereIn("uitslag.resultaat", [db.WINST, db.VERLIES, db.REMISE])
+                        {aantalResultaten: fn("count", "uitslag.resultaten")})
+                    .whereIn(fn("substring", ref("uitslag.resultaten"), 1, 1),
+                        [db.WINST, db.VERLIES, db.REMISE])
                     .where("uitslag.clubCode", ctx.params.club)
                     .where("uitslag.seizoen", ctx.params.seizoen)
                     .where("uitslag.teamCode", ctx.params.competitie)
@@ -588,7 +587,7 @@ module.exports = function (url) {
     where clubCode = @club and seizoen = @seizoen
     order by totalen desc;
 
-    Frontend: o_o_o.js
+    Frontend: reglement.js
      */
     url.get("/:club/:seizoen/:competitie/:ronde/ranglijst/:datum/:versie", async function (ctx) {
         ctx.body = await Speler.query()
@@ -621,7 +620,7 @@ module.exports = function (url) {
         u.witZwart,
         u.tegenstanderNummer,
         p.naam,
-        u.resultaat,
+        u.resultaten,
         u.teamCode,
         u.partij,
         r.uithuis,
@@ -629,12 +628,11 @@ module.exports = function (url) {
         punten(
           @seizoen,
           @versie,
-          @knsbNummer,
           waardeCijfer(@versie, rating(@seizoen, @knsbNummer)),
           u.teamCode,
           u.partij,
           u.tegenstanderNummer,
-          u.resultaat) as punten
+          u.resultaten) as punten
     from uitslag u
     join persoon p on u.tegenstanderNummer = p.knsbNummer
     join ronde r on u.clubCode = r.clubCode and u.seizoen = r.seizoen and u.teamCode = r.teamCode and u.rondeNummer = r.rondeNummer
@@ -653,7 +651,7 @@ module.exports = function (url) {
                 "uitslag.witZwart",
                 "uitslag.tegenstanderNummer",
                 "persoon.naam",
-                "uitslag.resultaat",
+                "uitslag.resultaten",
                 "uitslag.teamCode",
                 "uitslag.partij",
                 "ronde.uithuis",
@@ -756,7 +754,7 @@ module.exports = function (url) {
         wit.naam,
         uitslag.tegenstanderNummer,
         zwart.naam,
-        uitslag.resultaat
+        uitslag.resultaten
     from uitslag
     join persoon as wit on uitslag.knsbNummer = wit.knsbNummer
     join persoon as zwart on uitslag.tegenstanderNummer = zwart.knsbNummer
@@ -772,7 +770,6 @@ module.exports = function (url) {
                 {wit: ref("wit.naam")},
                 "uitslag.tegenstanderNummer",
                 {zwart: ref("zwart.naam")},
-                "resultaat", // TODO verwijderen wegens resultaten
                 "resultaten")
             .join("persoon as wit", "uitslag.knsbNummer", "wit.knsbNummer")
             .join("persoon as zwart", "uitslag.tegenstanderNummer", "zwart.knsbNummer")
@@ -789,7 +786,7 @@ module.exports = function (url) {
     select uitslag.rondeNummer,
         uitslag.bordNummer,
         uitslag.witZwart,
-        uitslag.resultaat,
+        uitslag.resultaten,
         uitslag.partij,
         uitslag.knsbNummer,
         persoon.naam,
@@ -805,7 +802,7 @@ module.exports = function (url) {
             .select("uitslag.rondeNummer",
                 "uitslag.bordNummer",
                 "uitslag.witZwart",
-                "uitslag.resultaat",
+                "uitslag.resultaten",
                 "uitslag.partij",
                 "uitslag.knsbNummer",
                 "persoon.naam")
@@ -1253,46 +1250,15 @@ module.exports = function (url) {
         const gebruiker = await gebruikerRechten(ctx.params.uuid);
         let aantal = 0;
         if (gebruiker.juisteRechten(db.BESTUUR) || gebruiker.eigenTeam(db.TEAMLEIDER, ctx.params.team)) {
-            let partij = ctx.params.partij;
-            if (partij === db.EXTERN_THUIS || partij === db.EXTERN_UIT) {
-                const uitslagen = await Uitslag.query()
+            if (ctx.params.partij === db.EXTERN_THUIS || ctx.params.partij === db.EXTERN_UIT) {
+                const meedoen = magInvallen(ctx.params.speler, ctx.params.team, ctx.params.datum,
+                    await Uitslag.query()
                     .select("teamCode", "partij", "datum")
                     .where("clubCode", ctx.params.club)
                     .where("seizoen", ctx.params.seizoen)
-                    .whereIn("teamCode", ctx.params.team.substring(0,1) === "n"
-                        ? ["int", "n1","n2", "n3", "n4", "n5", "n6", "nv1", "nv2"] // TODO NHSB niet hardcoded
-                        : ["1","2", "3", "4", "5", "6"]) // TODO KNSB niet hardcoded
                     .where("knsbNummer", ctx.params.speler)
                     .where("datum", "<=", ctx.params.datum)
-                    .orderBy([{column: "teamCode", order: "desc"}, {column: "rondeNummer", order: "desc"}]);
-                if (uitslagen.length > 0) {
-                    const laagsteTeam = uitslagen[0].teamCode;
-                    let invallenVoorHogerTeam = 0;
-                    for (const uitslag of uitslagen) {
-                        if (uitslag.partij !== db.NIET_MEEDOEN
-                            && uitslag.teamCode !== db.INTERNE_COMPETITIE
-                            && uitslag.teamCode < laagsteTeam) {
-                            invallenVoorHogerTeam++;
-                        }
-                        const datum = datumAmsterdam(uitslag.datum);
-                        if (uitslag.teamCode !== ctx.params.team
-                            && uitslag.partij !== db.NIET_MEEDOEN
-                            && datum === ctx.params.datum
-                        ) {
-                            partij = db.NIET_MEEDOEN;
-                            console.log(`${ctx.params.speler} speelt op ${datum} al bij team ${uitslag.teamCode}`);
-                        }
-                    }
-                    /*
-                    Zie reglement KNSB artikel 12.4 en NHSB artikel 19.2
-                    (in poule met minder dan 7 teams niet meer dan 2 x invallen bij hoger team)
-                     */
-                    if (invallenVoorHogerTeam >= 3) {
-                        partij = db.NIET_MEEDOEN;
-                        console.log(`${ctx.params.speler} was ${invallenVoorHogerTeam} keer invaller ` +
-                            `in hoger team dan team ${laagsteTeam}`);
-                    }
-                }
+                    .orderBy("datum", "desc")); // vanaf laatste datum
                 if (await Uitslag.query().insert({
                     clubCode: ctx.params.club,
                     seizoen: ctx.params.seizoen,
@@ -1300,14 +1266,13 @@ module.exports = function (url) {
                     rondeNummer: ctx.params.ronde,
                     bordNummer: 0,
                     knsbNummer: ctx.params.speler,
-                    partij: partij,
+                    partij: meedoen ? ctx.params.partij : db.NIET_MEEDOEN,
                     witZwart: "",
                     tegenstanderNummer: 0,
-                    resultaat: "",
                     resultaten: "",
                     datum: ctx.params.datum,
                     competitie: ctx.params.competitie
-                } )) {
+                })) {
                     aantal = 1;
                     await mutatie(gebruiker, ctx, aantal, db.OPNIEUW_INDELEN);
                 }
@@ -1338,7 +1303,6 @@ module.exports = function (url) {
                 partij: ctx.params.partij,
                 witZwart: "",
                 tegenstanderNummer: 0,
-                resultaat: "",
                 resultaten: "",
                 datum: ctx.params.datum,
                 competitie: ctx.params.competitie
@@ -1387,9 +1351,9 @@ module.exports = function (url) {
                 return ronde.teamCode === ctx.params.team && ronde.rondeNummer === Number(ctx.params.ronde);
             });
             if (rondeWijzigen >= 0 && ronden[rondeWijzigen].partij === ctx.params.partij) { // partij niet gewijzigd?
-                if (isPaar(ronden[rondeWijzigen])) {
+                if (db.isPaar(ronden[rondeWijzigen])) {
                     aantal += await paarMuteren(ronden[rondeWijzigen]); // speler en tegenstander
-                } else if (isMeedoen(ronden[rondeWijzigen])) {
+                } else if (db.isMeedoen(ronden[rondeWijzigen])) {
                     aantal += await planningMuteren(ronden[rondeWijzigen], db.NIET_MEEDOEN);
                 } else {
                     for (let i = 0; i < ronden.length; i++) {
@@ -1452,14 +1416,14 @@ module.exports = function (url) {
             const zwartSpeler = await Uitslag.query()
                 .select("uitslag.partij")
                 .findById([ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.tegenstander]);
-            if (isGeenPaar(witSpeler) && isGeenPaar(zwartSpeler)
+            if (db.isGeenPaar(witSpeler) && db.isGeenPaar(zwartSpeler)
                 && await Uitslag.query().findById(
                     [ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.speler])
                 .patch({bordNummer: ctx.params.bord,
                     partij: witSpeler.partij === db.MEEDOEN ? db.INGEDEELD : db.TOCH_INGEDEELD, // indien NIET_MEEDOEN of PLANNING
                     witZwart: db.WIT,
                     tegenstanderNummer: ctx.params.tegenstander,
-                    resultaat: ""})) {
+                    resultaten: ""})) {
                 aantal++;
                 if (await Uitslag.query().findById(
                     [ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.tegenstander])
@@ -1467,7 +1431,7 @@ module.exports = function (url) {
                         partij: zwartSpeler.partij === db.MEEDOEN ? db.INGEDEELD : db.TOCH_INGEDEELD, // indien NIET_MEEDOEN of PLANNING
                         witZwart: db.ZWART,
                         tegenstanderNummer: ctx.params.speler,
-                        resultaat: ""})) {
+                        resultaten: ""})) {
                     aantal++;
                 }
             }
@@ -1492,14 +1456,14 @@ module.exports = function (url) {
             const zwartSpeler = await Uitslag.query()
                 .select("uitslag.partij")
                 .findById([ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.tegenstander]);
-            if (isPaar(witSpeler) && isPaar(zwartSpeler)
+            if (db.isPaar(witSpeler) && db.isPaar(zwartSpeler)
                 && await Uitslag.query().findById(
                     [ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.speler])
                 .patch({bordNummer: 0,
                     partij: witSpeler.partij === db.INGEDEELD ? db.MEEDOEN : db.NIET_MEEDOEN, // indien TOCH_INGEDEELD
                     witZwart: "",
                     tegenstanderNummer: 0,
-                    resultaat: ""})) {
+                    resultaten: ""})) {
                 aantal++;
                 if (await Uitslag.query().findById(
                     [ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.tegenstander])
@@ -1507,7 +1471,7 @@ module.exports = function (url) {
                         partij: zwartSpeler.partij === db.INGEDEELD ? db.MEEDOEN : db.NIET_MEEDOEN, // indien TOCH_INGEDEELD
                         witZwart: "",
                         tegenstanderNummer: 0,
-                        resultaat: ""})) {
+                        resultaten: ""})) {
                     aantal++;
                 }
             }
@@ -1532,7 +1496,7 @@ module.exports = function (url) {
                     partij: db.INTERNE_PARTIJ,
                     witZwart: db.WIT,
                     tegenstanderNummer: ctx.params.tegenstanderNummer,
-                    resultaat: ""})) {
+                    resultaten: ""})) {
                 aantal++;
                 if (await Uitslag.query().findById(
                     [ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.tegenstanderNummer])
@@ -1540,7 +1504,7 @@ module.exports = function (url) {
                         partij: db.INTERNE_PARTIJ,
                         witZwart: db.ZWART,
                         tegenstanderNummer: ctx.params.speler,
-                        resultaat: ""})) {
+                        resultaten: ""})) {
                     aantal++;
                 }
             }
@@ -1618,7 +1582,7 @@ module.exports = function (url) {
     Database: uitslag update
               mutatie insert
 
-    Frontend: ronde.js
+    Frontend: indelen.js
      */
     url.get("/:uuid/:club/:seizoen/:competitie/:ronde/verwijder/indeling", async function (ctx) {
         const gebruiker = await gebruikerRechten(ctx.params.uuid);
@@ -1634,7 +1598,7 @@ module.exports = function (url) {
                     partij: db.MEEDOEN,
                     witZwart: "",
                     tegenstanderNummer: 0,
-                    resultaat: ""});
+                    resultaten: ""});
             const afzeggen = await Uitslag.query()
                 .where("uitslag.clubCode", ctx.params.club)
                 .where("uitslag.seizoen", ctx.params.seizoen)
@@ -1645,7 +1609,7 @@ module.exports = function (url) {
                     partij: db.NIET_MEEDOEN,
                     witZwart: "",
                     tegenstanderNummer: 0,
-                    resultaat: ""});
+                    resultaten: ""});
             aantal = aanmelden + afzeggen;
             await mutatie(gebruiker, ctx, aantal, db.OPNIEUW_INDELEN);
         }
@@ -1658,38 +1622,40 @@ module.exports = function (url) {
     Database: uitslag update
               mutatie insert
 
-    Frontend: ronde.js
+    Frontend: uitslag.js
      */
-    url.get("/:uuid/:club/:seizoen/:competitie/:ronde/:speler/uitslag/:tegenstander/:resultaat", async function (ctx) {
-        const gebruiker = await gebruikerRechten(ctx.params.uuid);
+    url.get("/:uuid/:club/:seizoen/:competitie/:ronde/:speler/uitslag/:resultaten/:tegenstander", async function (ctx) {
         let aantal = 0;
-        const allesWijzigen = gebruiker.juisteRechten(db.WEDSTRIJDLEIDER_O); // uitslag van andere gebruiker wijzigen
-        if (allesWijzigen ||
-            gebruiker.eigenData(db.GEREGISTREERD_O, ctx.params.speler) || // eigen uitslag wijzigen
-            gebruiker.eigenData(db.GEREGISTREERD_O, ctx.params.tegenstander)) {
-            const eigenUitslag = await Uitslag.query()
-                .select("uitslag.resultaat")
-                .findById([ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.speler]);
-            const tegenstanderUitslag = await Uitslag.query()
-                .select("uitslag.resultaat")
-                .findById([ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.tegenstander]);
-            if (resultaatWijzigen(eigenUitslag.resultaat, tegenstanderUitslag.resultaat, ctx.params.resultaat, allesWijzigen)) {
-                if (await Uitslag.query().findById(
-                    [ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.speler])
-                    .patch(
-                        {resultaat: ctx.params.resultaat})) {
-                    aantal++;
-                }
-                if (Number(ctx.params.tegenstander) > 0) {
+        const resultatenTegenstander = resultatenZwart(ctx.params.resultaten);
+        if (resultatenTegenstander.length === ctx.params.resultaten.length) { // correcte resultaten
+            const gebruiker = await gebruikerRechten(ctx.params.uuid);
+            if (gebruiker.juisteRechten(db.WEDSTRIJDLEIDER) || // uitslag van andere gebruiker wijzigen
+                gebruiker.eigenData(db.GEREGISTREERD, ctx.params.speler) || // eigen uitslag wijzigen
+                gebruiker.eigenData(db.GEREGISTREERD, ctx.params.tegenstander)) {
+                const wit = await Uitslag.query()
+                    .select("uitslag.knsbNummer", "uitslag.tegenstanderNummer")
+                    .findById([ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.speler]);
+                const zwart = await Uitslag.query()
+                    .select("uitslag.knsbNummer", "uitslag.tegenstanderNummer")
+                    .findById([ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.tegenstander]);
+                if (wit.tegenstanderNummer === zwart.knsbNummer && zwart.tegenstanderNummer === wit.knsbNummer) {
                     if (await Uitslag.query().findById(
-                        [ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.tegenstander])
-                        .patch(
-                            {resultaat: resultaatTegenstander(ctx.params.resultaat)})) {
+                        [ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.speler])
+                        .patch({
+                            witZwart: db.WIT,
+                            resultaten: ctx.params.resultaten})) {
                         aantal++;
                     }
+                    if (await Uitslag.query().findById(
+                        [ctx.params.club, ctx.params.seizoen, ctx.params.competitie, ctx.params.ronde, ctx.params.tegenstander])
+                        .patch({
+                            witZwart: db.ZWART,
+                            resultaten: resultatenTegenstander})) {
+                        aantal++;
+                    }
+                    await mutatie(gebruiker, ctx, aantal, db.NIEUWE_RANGLIJST);
                 }
             }
-            await mutatie(gebruiker, ctx, aantal, db.NIEUWE_RANGLIJST);
         }
         ctx.body = aantal;
     });
@@ -1705,7 +1671,8 @@ module.exports = function (url) {
         let aantal = 0;
         if (gebruiker.juisteRechten(db.BEHEERDER_O)) {
             const resultaten = await Uitslag.query()
-                .whereIn("uitslag.resultaat", [db.WINST, db.VERLIES, db.REMISE])
+                .whereIn(fn("substring", ref("uitslag.resultaten"), 1, 1),
+                    [db.WINST, db.VERLIES, db.REMISE])
                 .where("uitslag.clubCode", ctx.params.club)
                 .where("uitslag.seizoen", ctx.params.seizoen)
                 .where("uitslag.teamCode", ctx.params.competitie)
@@ -1824,7 +1791,9 @@ async function mutatie(gebruiker, ctx, aantal, invloed) {
         await Mutatie.query().insert({
             knsbNummer: gebruiker.dader.knsbNummer,
             volgNummer: uniekeMutaties,
-            url: ctx.request.url.substring(38).replace("%C2%BD", db.REMISE), // zonder uuid en TODO "%20" vervangen door spatie?
+            url: ctx.request.url.substring(38) // zonder uuid
+                .replace("%C2%BD", db.REMISE)
+                .replace("%20", " "),
             aantal: aantal,
             invloed: invloed});
     }
@@ -1845,7 +1814,7 @@ function teamCodes(competities) {
 async function paarMuteren(uitslag) {
     const tegenstander = await Uitslag.query().findById(
         [uitslag.clubCode, uitslag.seizoen, uitslag.teamCode, uitslag.rondeNummer, uitslag.tegenstanderNummer]);
-    if (!isPaar(tegenstander)) { // uitsluitend indien paar
+    if (!db.isPaar(tegenstander)) { // uitsluitend indien paar
         return 0;
     }
     let aantal = 0;
@@ -1869,7 +1838,7 @@ async function paarMuteren(uitslag) {
 }
 
 async function planningMuteren(uitslag, partij) {
-    if (!db.planningInvullen.has(uitslag.partij)) { // uitsluitend indien planning
+    if (!db.isPlanning(uitslag)) { // uitsluitend indien planning
         return 0;
     } else if (await Uitslag.query().findById(
         [uitslag.clubCode, uitslag.seizoen, uitslag.teamCode, uitslag.rondeNummer, uitslag.knsbNummer])
@@ -1937,6 +1906,7 @@ const teamLeiders = new Map([ // TODO synchroniseren met browser
     ["v1", 8950876], // Jos Albers
     ["v2", 97]]);    // wie o wie?
 
+// TODO verplaatsen naar db.js en db.cjs
 async function gebruikerRechten(uuid) {
     const dader = await Gebruiker.query()
         .findById(uuid)
@@ -1958,6 +1928,73 @@ async function gebruikerRechten(uuid) {
     return Object.freeze({dader, juisteRechten, eigenData, eigenTeam});
 }
 
+/**
+ * Controleer of de speler die is gevraagd magInvallen voor deze wedstrijd.
+ *
+ * @param speler die is gevraagd als invaller
+ * @param team van het team waar de speler eventueel magInvallen
+ * @param datum van de wedstrijd
+ * @param uitslagen van wedstrijden van de speler vanaf datum
+ * @returns {boolean} indien speler magInvallen
+ */
+function magInvallen(speler, team, datum, uitslagen) {
+    if (uitslagen.length) {
+        let i = 0; // andere wedstrijd op dezelfde datum?
+        while (i < uitslagen.length && datumAmsterdam(uitslagen[i].datum) === datum) {
+            if (uitslagen[i].partij !== db.NIET_MEEDOEN && uitslagen[i].teamCode !== team) {
+                nietInvallen(speler, team, datum,
+                    `want speelt al bij team ${uitslagen[i].teamCode}`);
+                return false;
+            }
+            i++;
+        }
+        if (team.length > 1 && team.substring(1,2) === "b") { // bekerwedstrijd
+            return true;
+        }
+        const knsbExtern = [];
+        const nhsbExtern = [];
+        while (i < uitslagen.length) {
+            if (uitslagen[i].teamCode.substring(0,1) === "n") {
+                nhsbExtern.push(uitslagen[i]);
+            } else if (uitslagen[i].teamCode !== db.INTERNE_COMPETITIE) {
+                knsbExtern.push(uitslagen[i]);
+            }
+            i++;
+        }
+        let invallenVoorHogerTeam = 0;
+        // TODO volgorde teams uit database
+        if (team.substring(0,1) !== "n") { // "9" invallen in KNSB-team
+            for (const uitslag of knsbExtern) {
+                if (uitslag.teamCode.length < 3 && uitslag.teamCode < team) {
+                    invallenVoorHogerTeam++;
+                }
+            }
+        } else if (team.length === 2) { // "n9" invallen in NHSB-team
+            for (const uitslag of nhsbExtern) {
+                if (uitslag.teamCode.length === 2 && uitslag.teamCode < team) {
+                    invallenVoorHogerTeam++;
+                }
+            }
+        } else { // "nv9" invallen in NHSB-viertal
+            for (const uitslag of nhsbExtern) {
+                if (uitslag.teamCode.length === 2) { // gewoon NHSB-team is hoger dan viertal
+                    invallenVoorHogerTeam++;
+                }
+            }
+        }
+        /*
+        Zie reglement KNSB artikel 12.4 en NHSB artikel 19.2
+        (in poule met minder dan 7 teams niet meer dan 2 x invallen bij hoger team)
+         */
+        if (invallenVoorHogerTeam >= 3) {
+            nietInvallen(speler, team, datum,
+                `want was ${invallenVoorHogerTeam} keer invaller in hoger team`);
+            return false;
+        }
+    }
+    return true;
+}
+
 function datumAmsterdam(value) { // TODO zie issue #60 ISO datum in plaats van Date
     return new Intl.DateTimeFormat("sv-SE", {
         timeZone: "Europe/Amsterdam",
@@ -1965,4 +2002,35 @@ function datumAmsterdam(value) { // TODO zie issue #60 ISO datum in plaats van D
         month: "2-digit",
         day: "2-digit"
     }).format(new Date(value));
+}
+
+function nietInvallen(speler, team, datum, reden) {
+    console.log(`${speler} mag niet invallen bij team ${team} op ${datum}, ${reden}`);
+}
+
+/**
+ * resultatenZwart maakt van de resultaten van het wit de resultaten van het zwart
+ * Indien in resultatenWit niet correcte resultaten staan
+ * zal resultatenZwart minder lang zijn dan resultatenWit.
+ *
+ * @param resultatenWit de resultaten van het wit
+ * @returns {string} de resultaten van het zwart
+ */
+function resultatenZwart(resultatenWit) {
+    if (resultatenWit === " ") {
+        return " ";
+    } else {
+        const resultaatWit = resultatenWit.split("");
+        const resultaatZwart = [];
+        for (const resultaat of resultaatWit) {
+            if (resultaat === db.WINST) {
+                resultaatZwart.push(db.VERLIES);
+            } else if (resultaat === db.REMISE) {
+                resultaatZwart.push(db.REMISE);
+            } else if (resultaat === db.VERLIES) {
+                resultaatZwart.push(db.WINST);
+            }
+        }
+        return resultaatZwart.join("");
+    }
 }

@@ -6,11 +6,8 @@
     <title>Ronde</title>
     <link rel="stylesheet" type="text/css" href="css/o_o_o.css">
     <style>
-        #tabel td:nth-child(1) {
-            text-align: right; /* bordnummer */
-        }
-        #wedstrijden td:nth-child(1), td:nth-child(4), td:nth-child(5) {
-            text-align: center; /* ronde, uitslag */
+        td:nth-child(1), td:nth-child(4) {
+            text-align: center; /* bord, resultaat */
         }
     </style>
 </head>
@@ -21,11 +18,10 @@
     <h2 id="kop">Ronde</h2>
     <table id="uitslagen">
         <tr>
-            <th></th>
+            <th>bord</th>
             <th>wit</th>
             <th>zwart</th>
-            <th>wit - zwart</th>
-            <th>zwart - wit</th>
+            <th>uitslag</th>
         </tr>
     </table>
     <script type="module" src="js/ronde.js"></script>

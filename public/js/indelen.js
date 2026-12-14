@@ -48,8 +48,7 @@ TODO in lijst voor externe wedstrijden ontbrekende namen vullen met ??? voor cor
         indeling.append(html.rij(nietIngedeeld || oneven ? "" : ++bordNummer,
             zyq.naarSpeler(r[wit]),
             nietIngedeeld ? "niet ingedeeld" : oneven ? "oneven" : zyq.naarSpeler(r[zwart]),
-            rangnummers ? `${wit + 1} - ${zwart + 1}` : "",
-            "")); // revanche kolom
+            rangnummers ? `${wit + 1} - ${zwart + 1}` : ""));
     }
 
     const uithuis = await zyq.serverFetch(
@@ -62,7 +61,7 @@ TODO in lijst voor externe wedstrijden ontbrekende namen vullen met ??? voor cor
     if (rangnummers) {
         deelnemersLijst(r, html.id("lijst"), rondeNummer);
     }
-    await html.menu(zyq.gebruiker.mutatieRechten,
+    html.menu(zyq.gebruiker.mutatieRechten,
         [db.WEDSTRIJDLEIDER, `handmatig indelen ronde ${rondeNummer}`, function () {
             html.anderePagina(`paren.html?ronde=${rondeNummer}`);
         }],
@@ -175,7 +174,7 @@ function rangnummersToggle(rangnummers, rondeNummer) {
     if (rangnummersAan) {
         rangnummers.open = true;
     } else {
-        rangnummers.addEventListener("toggle",function () {
+        rangnummers.addEventListener("toggle", function () {
             html.zelfdePagina(`ronde=${rondeNummer}&indelen=${versieIndelen}&rangnummers=aan`);
         });
     }
@@ -433,8 +432,8 @@ function onevenSpeler(r) {
         for (let i = oneven; i > 8; i--) { // eerste 8 aanwezige spelers mogen niet oneven zijn
             if (r[i].oneven()) {
                 console.log(`${r[i].naam} was al oneven`);
-            } else if (r[i].intern() > r[oneven].intern()) {
-                console.log(`${r[i].naam} heeft meer interne partijen gespeeld dan ${r[oneven].naam}`);
+            } else if (r[i].afzeggingen() < r[oneven].afzeggingen()) {
+                console.log(`${r[i].naam} heeft minder afzeggingen dan ${r[oneven].naam}`);
                 oneven = i;
             }
         }

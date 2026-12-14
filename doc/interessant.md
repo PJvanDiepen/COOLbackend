@@ -38,6 +38,8 @@ Refresh Android cache
 - [MySQL remote](https://www.digitalocean.com/community/tutorial_series/how-to-troubleshoot-issues-in-mysql)
 - [database design](https://vertabelo.com/blog/database-design-principles/)
 - [database design example](https://blog.devart.com/sql-database-design-basics-with-example.html)
+- [SQL style guide](https://www.sqlstyle.guide/)
+- [DuckDB](https://duckdb.org/)
 
 # JavaScript
 - [ECMA JavaScript](https://262.ecma-international.org/)
@@ -110,6 +112,7 @@ Refresh Android cache
 - [Axios + Cheerio step by step](https://oxylabs.io/blog/cheerio-web-scraping)
 - [Axios + Cheerio guide](https://blog.apify.com/web-scraping-with-cheerio/)
 - [LightPanda](https://lightpanda.io/blog/posts/lightpanda-1-0)
+- [Crawlee](https://crawlee.dev/js/docs/introduction)
 
 # deno
 - [Deno alternatief voor node.js](https://opensource.com/article/21/2/deno)
@@ -160,9 +163,9 @@ Refresh Android cache
 - [website load faster!](https://www.docuseal.com/blog/make-any-website-load-faster-with-6-lines-html)
 - [introduction to svg](https://www.joshwcomeau.com/svg/friendly-introduction-to-svg/)
 
-# unix
--[Linux and Unix](https://www.quora.com/How-can-the-Linux-Kernel-be-free-and-open-source-while-Unix-is-not-Isnt-Linux-built-on-Unix)
-
+# WebAssembly
+- [WebAssembly uitleg](https://wasmgroundup.com/)
+  
 # design patterns
 - [dependency injection to test functions](https://betterprogramming.pub/optional-di-in-javascript-2cb7f5bc68a)
 - [dependency injection and unittest](https://blog.appsignal.com/2022/02/16/dependency-injection-in-javascript-write-testable-code-easily.html)
@@ -200,21 +203,23 @@ Refresh Android cache
 # schaken
 - [Simpel schaken in JavaScript](https://sam-koblenski.blogspot.com/2017/06/a-barely-adequate-guide-to-displaying.html)
 - [Schaken in JavaScript](https://shaack.com/projekte/cm-chessboard/)
-- [imple chess ai](https://github.com/lhartikk/simple-chess-ai)
+- [simple chess ai](https://github.com/lhartikk/simple-chess-ai)
 - [Keizer systeem](https://www.htenbos.nl/systeemkeizer/)
+- [Keizer app](https://htenbos.nl/keizer-app)
 - [Sevilla](https://www.jbfsoftware.com/)
 - [Rokade](http://home.kpn.nl/hjdt_nijhuis/rokade.htm)
 - [Olga chessviewer](https://www.chessgames.com/olgahelp.html)
 - [Schaken in HTML en JavaScript](https://www.chessengines.org/)
 - [betafish](https://github.com/Strryke/betafish)
+- [Stockfish voor node.js](https://github.com/nmrugg/stockfish.js)
 - [StockFish in JavaScript](https://github.com/nmrugg/stockfish.js)
 - [nnue in Stockfish](https://github.com/official-stockfish/nnue-pytorch/blob/master/docs/nnue.md)
 - [nnue paper](https://github.com/asdfjkl/nnue/blob/main/nnue_en.pdf)
+- [Chess Cloud Database](https://chessdb.cn/queryc_en/)
 - [CQL](http://www.gadycosteff.com/cql/index.html)
 - [CalvinBot](https://lichess.org/@/Calvin_Bot)
 - [Monte Carlo simulatie](https://en.wikipedia.org/wiki/Monte_Carlo_method)
 - [Monte Carlo simulatie schaken](https://medium.com/@ishaan.gupta0401/monte-carlo-tree-search-application-on-chess-5573fc0efb75)
-- [Monte Carlo simulatie investeren](https://www.investopedia.com/terms/m/montecarlosimulation.asp)
 - [Berger tabel JavaScript](https://github.com/sasatatar/berger-table-generator)
 - [Sosonko trekt zich terug Zwitsers](https://www.365chess.com/tournaments/OHRA_1984/22805)
 - [Arlette van Weersel](https://issuu.com/schaakbond/docs/schaakmagazine_2007-2)

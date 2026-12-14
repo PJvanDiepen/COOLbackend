@@ -211,7 +211,6 @@ knsbNummer INT
 partij CHAR(1)
 witZwart CHAR(1)
 tegenstanderNummer INT
-resultaat CHAR(1)
 resultaten VARCHAR(9)
 datum DATE
 competitie CHAR(3)
@@ -274,7 +273,7 @@ dezelfde tegenstander met `tegenstanderNummer`, die afwisselend met wit en zwart
 hebben gespeeld en de kleur van het eerste resultaat volgens `witZwart`: `w` of `z`.
 Elk resultaat is winst, remise of verlies: `1`, `½` of `0` voor die speler.
 
-Voorlopig maximaal 9 resultaten of `+99-99=99` voor maximaal 99 keer winst, verlies of remise.
+Maximaal 9 resultaten of eventueel `+99-99=99` voor maximaal 99 keer winst, verlies of remise.
 
 ## Mutatie
 ```
