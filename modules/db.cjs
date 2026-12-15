@@ -478,19 +478,20 @@ function teamMaken(object) {
 }
 
 function isCompetitie(team) {
-    return team.teamCode === "" ? false : team.teamCode.substring(0,1) === "i";
+    return team.teamCode === "" ? false : team.teamCode[0] === "i";
 }
 
 function isBekerCompetitie(team) {
-    return team.teamCode === "" ? false : team.teamCode.substring(1,2) === "b";
+    return team.teamCode === "" ? false : team.teamCode[1] === "b";
 }
 
 function isTeam(team) {
-    return team.teamCode === "" || team.teamCode === "0" || team.teamCode === "n0" ? false
-        : team.teamCode.substring(0,1) !== "i";
+    return team.teamCode === "" || team.teamCode === "0" || team.teamCode === "n0"
+        ? false
+        : team.teamCode[0] !== "i";
 }
 
-function teamVoluit(teamCode) { // TODO naar teamMaken en leesCompetities
+function teamVoluit(teamCode) { // TODO omschrijving uit database
     if (teamCode === INTERNE_COMPETITIE) {
         return "interne competitie";
     } else if (teamCode === RAPID_COMPETITIE) {
@@ -504,18 +505,18 @@ function teamVoluit(teamCode) { // TODO naar teamMaken en leesCompetities
     } else if (teamCode === "n0") {
         return "NHSB bij andere schaakvereniging";
     } else if (teamCode === "kbe") {
-        return "Waagtoren KNSB beker";
+        return "Waagtoren beker";
     } else if (teamCode === "nbe") {
-        return "Waagtoren G"; // NHSB beker Goud
+        return "Waagtoren goud";
     } else if (teamCode === "nbz") {
-        return "Waagtoren Z"; // NHSB beker Zilver
+        return "Waagtoren zilver";
     } else if (teamCode === "nbb") {
-        return "Waagtoren B"; // NHSB beker Brons
-    } else if (teamCode === "" || teamCode.substring(0,1) === " ") {
+        return "Waagtoren brons";
+    } else if (teamCode === "" || teamCode[0] === " ") {
         return "geen";
     } else if (teamCode.substring(0,2) === "nv") {
         return "Waagtoren v" + teamCode.substring(2);
-    } else if (teamCode.substring(0,1) === "n") {
+    } else if (teamCode[0] === "n") {
         return "Waagtoren n" + teamCode.substring(1);
     } else {
         return "Waagtoren " + teamCode;
@@ -555,8 +556,8 @@ function rondeMaken(object) {
     async function uitslagenInvullen() {
         await alleUitslagen();
         for (const eenUitslag of uitslag) {
-            if (eenUitslag.zonderResultaat()) {
-                return true; // indien geen resultaat dan nog uitslagenInvullen
+            if (eenUitslag.zonderResultaten()) {
+                return true; // indien geen resultaten dan nog uitslagenInvullen
             }
         }
         return false; // alle uitslagen zijn ingevuld
@@ -601,7 +602,7 @@ function uitslagMaken(object) {
         partij,
         witZwart,
         tegenstanderNummer,
-        resultaat,
+        resultaten,
         datum,
         competitie
     } = object;
@@ -612,13 +613,13 @@ function uitslagMaken(object) {
     const uitslagTekst = // TODO uitwerken
         `${bordNummer}: ${knsbNummer} met ${witZwart} tegen ${tegenstanderNummer} ${partij}`;
 
-    function zonderResultaat() {
+    function zonderResultaten() {
         if (planningInvullen.has(partij)) {
             return true;
         } else if (partij === EXTERNE_PARTIJ || geenPartijInvullen.has(partij)) {
-            return false; // externe partij of geen partij tijdens interne competitie is wel resultaat
-        } else if (resultaatInvullen.has(resultaat)) {
-            return resultaat === ""; // blanko is geen resultaat
+            return false; // externe partij of geen partij tijdens interne competitie zijn wel resultaten
+        } else if (resultatenInvullen.has(resultaten)) {
+            return resultaten === ""; // geen resultaten
         }
     }
 
@@ -633,11 +634,11 @@ function uitslagMaken(object) {
         partij,
         witZwart,
         tegenstanderNummer,
-        resultaat,
+        resultaten,
         datum,
         competitie,
         uitslagTekst,
-        zonderResultaat // ()
+        zonderResultaten // ()
     });
 }
 
@@ -676,7 +677,7 @@ const INGEDEELD            = "y"; // na handmatig indelen en aanmelden voor inte
 // uitslag.witZwart char(1)
 const WIT = "w";
 const ZWART = "z";
-// uitslag.resultaat char(1)
+// uitslag.resultaten varchar(9)
 const REMISE = "½";
 const WINST = "1";
 const VERLIES = "0";
@@ -692,14 +693,15 @@ const geenPartijInvullen = new Map([
     [REGLEMENTAIRE_WINST, "reglementaire winst"],
     ["j", "niet gespeeld"]]);
 
-const resultaatInvullen = new Map([
+const resultatenInvullen = new Map([
     ["",""],
+    [" ",""],
     [WINST, "1-0"],
     [REMISE, "½-½"],
     [VERLIES, "0-1"]]);
 
-function resultaatSelecteren(uitslag) {
-    return uitslag.resultaat === "" ? [...resultaatInvullen] : [...resultaatInvullen].splice(1); // met of zonder blanko resultaat
+function resultatenSelecteren(uitslag) {
+    return uitslag.resultaten === "" ? [...resultatenInvullen] : [...resultatenInvullen].splice(1); // met of zonder blanko resultaten
 }
 
 const planningInvullen = new Map([
@@ -710,6 +712,22 @@ const planningInvullen = new Map([
     [EXTERN_UIT, NIET_MEEDOEN],
     [INGEDEELD, NIET_MEEDOEN],
     [TOCH_INGEDEELD, NIET_MEEDOEN]]);
+
+function isPlanning(uitslag) {
+    return planningInvullen.has(uitslag.partij);
+}
+
+function isPaar(uitslag) {
+    return uitslag.partij === INGEDEELD || uitslag.partij === TOCH_INGEDEELD;
+}
+
+function isGeenPaar(uitslag) {
+    return uitslag.partij === PLANNING || uitslag.partij === MEEDOEN || uitslag.partij === NIET_MEEDOEN;
+}
+
+function isMeedoen(uitslag) {
+    return planningInvullen.get(uitslag.partij) === NIET_MEEDOEN;
+}
 
 const maandInvullen = new Map([
     [ 1, "januari"],
@@ -790,30 +808,11 @@ function gebruikerMaken(object) {
     const gebruikerTekst = `${naam} (${uuidToken})`;
 
     const speler = [];
-
     const rating = [];
-
-    async function alleRatings() {
-        if (rating.length === 0 && object.knsbNummer > KNSB_NUMMER) {
-            const ratings = await boom.leesRatings(object);
-            let nieuweRating = -1;
-            for (const eenRating of ratings) {
-                if (eenRating.knsbRating !== nieuweRating) {
-                    nieuweRating = eenRating.knsbRating;
-                    rating.push({
-                        knsbRating: nieuweRating,
-                        datum: new Date(object.jaar, object.maand, 1, 12, 0, 0).toISOString(), // jjjj-mm-ddTuu:mm:ss.sssZ
-                    });
-                }
-            }
-        }
-        return rating;
-    }
 
     /*
     TODO spelers inlezen voor rollen
     TODO functies om rol te controleren
-    TODO functie om niet alle informatie te geven
      */
 
     return Object.freeze({
@@ -827,39 +826,36 @@ function gebruikerMaken(object) {
         datumEmail,     // TODO verwijderen
         telefoon,
         voorkeur,
-        gebruikerTekst,
-        speler,
-        rating,
-        alleRatings     // ()
+        gebruikerTekst
     });
 }
 
-// gebruiker.rol en speler.rol int TODO verwijderen
-const IEDEREEN_O = 0;
-const GEREGISTREERD_O = 1;
-const TEAMLEIDER_O = 2;
-const BESTUUR_O = 3;
-const WEDSTRIJDLEIDER_O = 4;
-const BEHEERDER_O = 8;
-const ONTWIKKELAAR_O = 9;
+// gebruiker.mutatieRechten int TODO verwijderen
+const IEDEREEN = 0;
+const GEREGISTREERD = 1;
+const TEAMLEIDER = 2;
+const BESTUUR = 3;
+const WEDSTRIJDLEIDER = 4;
+const BEHEERDER = 8;
+const ONTWIKKELAAR = 9;
 // gebruiker.rol en speler.rol char(1)
-const BESTUUR = "b";
-const GEREGISTREERD = "g";
-const IEDEREEN = "i";
-const KIJKER = "k";
-const ONTWIKKELAAR = "o";
-const SYSTEEMBEHEER = "s";
-const TEAMLEIDER = "t";
-const VASTE_SPELER = "v";
-const WEDSTRIJDLEIDER = "w";
+const rol_BESTUUR = "b";
+const rol_GEREGISTREERD = "g";
+const rol_IEDEREEN = "i";
+const rol_KIJKER = "k";
+const rol_ONTWIKKELAAR = "o";
+const rol_SYSTEEMBEHEER = "s";
+const rol_TEAMLEIDER = "t";
+const rol_VASTE_SPELER = "v";
+const rol_WEDSTRIJDLEIDER = "w";
 
 const functieInvullen = new Map ([
-    [ONTWIKKELAAR_O, "ontwikkelaar"],
-    [BEHEERDER_O, "systeembeheerder"],
-    [WEDSTRIJDLEIDER_O, "wedstrijdleider"],
-    [BESTUUR_O, "bestuur"],
-    [TEAMLEIDER_O, "teamleider"],
-    [GEREGISTREERD_O, "geregistreerd"]]);
+    [ONTWIKKELAAR, "ontwikkelaar"],
+    [BEHEERDER, "systeembeheerder"],
+    [WEDSTRIJDLEIDER, "wedstrijdleider"],
+    [BESTUUR, "bestuur"],
+    [TEAMLEIDER, "teamleider"],
+    [GEREGISTREERD, "geregistreerd"]]);
 
 function gebruikerFunctie(speler) {
     if (functieInvullen.has(Number(speler.mutatieRechten))) {
@@ -927,7 +923,7 @@ module.exports = { // CommonJS voor node.js
     // uitslag.witZwart char(1)
     WIT,
     ZWART,
-    // uitslag.resultaat char(1)
+    // uitslag.resultaten varchar(9)
     REMISE,
     WINST,
     VERLIES,
@@ -935,29 +931,28 @@ module.exports = { // CommonJS voor node.js
     THUIS,
     UIT,
     geenPartijInvullen,
-    resultaatInvullen,
-    resultaatSelecteren,   // (uitslag)
+    resultatenInvullen,
+    resultatenSelecteren,   // (uitslag)
     planningInvullen,
     maandInvullen,
     spelerMaken,           // (object)
     gebruikerMaken,        // (object)
     // gebruiker.rol en speler.rol int TODO verwijderen
-    IEDEREEN_O,
-    GEREGISTREERD_O,
-    TEAMLEIDER_O,
-    BESTUUR_O,
-    WEDSTRIJDLEIDER_O,
-    BEHEERDER_O,
-    ONTWIKKELAAR_O,
-    // gebruiker.rol en speler.rol char(1)
-    BESTUUR,
-    GEREGISTREERD,
     IEDEREEN,
-    KIJKER,
-    ONTWIKKELAAR,
-    SYSTEEMBEHEER,
     TEAMLEIDER,
+    BESTUUR,
     WEDSTRIJDLEIDER,
+    BEHEERDER,
+    ONTWIKKELAAR,
+    // gebruiker.rol en speler.rol char(1)
+    rol_BESTUUR,
+    GEREGISTREERD,
+    rol_IEDEREEN,
+    rol_KIJKER,
+    rol_ONTWIKKELAAR,
+    rol_SYSTEEMBEHEER,
+    rol_TEAMLEIDER,
+    rol_WEDSTRIJDLEIDER,
     functieInvullen,
     gebruikerFunctie       // (speler)
 }

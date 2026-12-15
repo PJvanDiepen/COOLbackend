@@ -62,11 +62,11 @@ TODO in lijst voor externe wedstrijden ontbrekende namen vullen met ??? voor cor
         deelnemersLijst(r, html.id("lijst"), rondeNummer);
     }
     html.menu(zyq.gebruiker.mutatieRechten,
-        [db.WEDSTRIJDLEIDER, `handmatig indelen ronde ${rondeNummer}`, function () {
+        [db.rol_WEDSTRIJDLEIDER, `handmatig indelen ronde ${rondeNummer}`, function () {
             html.anderePagina(`paren.html?ronde=${rondeNummer}`);
         }],
 
-        [db.WEDSTRIJDLEIDER, "indeling definitief maken", async function () {
+        [db.rol_WEDSTRIJDLEIDER, "indeling definitief maken", async function () {
             let mutaties = 0;
             const planning = {
                 clubCode: o_o_o.club,

@@ -40,7 +40,7 @@ const teamLeiders = new Map([ // TODO synchroniseren met server
     const teamCode = teamleden ? teamleden : teamVoorkeur(spelers, zyq.gebruiker.knsbNummer);
     teamSelecteren(teams, teamCode);
     const geenPlanning = !( // indien niet bestuur of teamleider en niet eigen team
-        zyq.gebruiker.mutatieRechten >= db.TEAMLEIDER ||
+        zyq.gebruiker.mutatieRechten >= db.rol_TEAMLEIDER ||
         teamCode === teamVoorkeur(spelers, zyq.gebruiker.knsbNummer, "0"));
     const ronden = await perTeamRondenUitslagen(teamCode);
     uitslagenTeam(ronden, teamCode, html.id("hoofdkop"), html.id("ronden"));
@@ -70,7 +70,7 @@ const teamLeiders = new Map([ // TODO synchroniseren met server
             && !hogerTeam(teamCode, nhsbTeam ? speler.nhsbTeam : speler.knsbTeam);
     });
     const geenTeamleider = ! // indien niet bestuur en niet teamleider van dit team
-        (zyq.gebruiker.mutatieRechten >= db.BESTUUR ||
+        (zyq.gebruiker.mutatieRechten >= db.rol_BESTUUR ||
         teamLeiders.get(teamCode).knsbNummer === zyq.gebruiker.knsbNummer);
     const wedstrijden = wedstrijdenLijst(ronden);
     for (const speler of invallers) {

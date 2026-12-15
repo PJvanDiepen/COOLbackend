@@ -132,8 +132,6 @@ add CONSTRAINT fk_ronde_team
     ON UPDATE CASCADE;
     
 DROP TABLE IF EXISTS uitslag; -- 0-0-0.nl versie 0.8.73
--- TODO resultaat verwijderen
-ALTER TABLE uitslag DROP COLUMN resultaat;
 
 CREATE TABLE uitslag (
     clubCode int not null,
@@ -145,7 +143,6 @@ CREATE TABLE uitslag (
     partij char(1),
     witZwart char(1),
     tegenstanderNummer int,
-    resultaat char(1),
     resultaten varchar(9),
     datum date comment 'indien op een andere datum dan ronde',
     competitie char(3),
