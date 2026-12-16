@@ -20,7 +20,7 @@ import * as zyq from "./zyq.js";
     const zwart = Number(html.params.get("zwart"));
 
     html.menu(zyq.gebruiker.mutatieRechten,
-        [db.ONTWIKKElAAR, `backup uitslagen ronde ${rondeNummer}` , async function () {
+        [db.ONTWIKKELAAR, `backup uitslagen ronde ${rondeNummer}` , async function () {
             zyq.backupSQL("uitslag", await zyq.serverFetch(
                 `/${o_o_o.club}/${o_o_o.seizoen}/${o_o_o.team}/${rondeNummer}/backup/uitslagen/${rondeNummer}`));
         }],

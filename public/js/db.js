@@ -7,11 +7,23 @@
  *
  * Het enige verschil tussen de twee versies is de export-lijst.
  *
+ * Voor het ontwikkelen of verbeteren van functionaliteit voor de server of de browser
+ * is het handig dat er twee versies zijn.
+ * Maar uiteindelijk is het de bedoeling dat de code identiek blijft voor de server en de browser
+ * in deze module of wordt afgesplitst naar andere modules.
+ *
  * Alleen db.cjs en db.js hebben export-lijsten.
  * Alle andere modules gebruiken geen export-lijsten, maar de ES6 conventie met export voor elke declaratie.
  *
  * Op de server vult app.js de lijst van mogelijke vragen aan de server.
- * In de browser moet o_o_o.js die vragen van de server inlezen.
+ * In de browser moet server.js die vragen van de server inlezen.
+ *
+ * Op de server verzorgt api.js de verbinding met de MySQL database aan de hand van vragen van de browser.
+ * In de browser verzorgt server.js het synchroniseren met de server aan de hand van synchroon en boom.
+ *
+ * mutaties zijn key value paren: { url1, revisie1, url2, revisie2, ...}
+ * De revisie hoort bij de meest recente mutatie van de database en is te vinden via de url.
+ * De url verwijst op de server naar de database en in de browser naar sessionStorage of naar de boom.
  */
 const vragen = [];
 
@@ -572,7 +584,7 @@ const TIJDELIJK_LID_NUMMER = 100
 const KNSB_NUMMER          = 1000000;
 
 // speler.intern
-function inCompetitie(speler, teamCode) { // volgens database
+function inCompetitie(speler, teamCode) { // TODO overbodig?
     if (speler) {
         return speler.intern1 === teamCode
             || speler.intern2 === teamCode
@@ -585,14 +597,14 @@ function inCompetitie(speler, teamCode) { // volgens database
 }
 
 // uitslag.partij char(1)
-const AFWEZIG              = "a";
+const AFWEZIG              = "a"; // TODO verwijderen?
 const EXTERNE_PARTIJ       = "e";
 const INTERNE_PARTIJ       = "i";
 const MEEDOEN              = "m"; // na aanmelden voor interne partij
 const NIET_MEEDOEN         = "n"; // na afzeggen voor interne partij
 const ONEVEN               = "o";
-const PLANNING             = "p";
-const REGLEMENTAIRE_REMISE = "r"; // vrijgesteld
+const PLANNING             = "p"; // TODO verwijderen
+const REGLEMENTAIRE_REMISE = "r"; // bye of vrijgesteld
 const EXTERN_THUIS         = "t"; // na aanmelden voor externe partij
 const EXTERN_UIT           = "u"; // na aanmelden voor externe partij
 const REGLEMENTAIR_VERLIES = "v";
@@ -614,7 +626,7 @@ function wedstrijdVoluit(ronde) {
     return tak(ronde.clubCode, ronde.seizoen, ronde.teamCode, ronde.rondeNummer).rondeTekst;
 }
 
-const resultaatInvullen = new Map([
+const resultatenInvullen = new Map([
     ["",""],
     [" ",""],
     [WINST, "1-0"],
@@ -622,7 +634,7 @@ const resultaatInvullen = new Map([
     [VERLIES, "0-1"]]);
 
 const planningInvullen = new Map([
-    [PLANNING, MEEDOEN],
+    [PLANNING, MEEDOEN], // TODO verwijderen
     [NIET_MEEDOEN, MEEDOEN],
     [MEEDOEN, NIET_MEEDOEN],
     [EXTERN_THUIS, NIET_MEEDOEN],
@@ -667,10 +679,20 @@ const TEAMLEIDER = 2;
 const BESTUUR = 3;
 const WEDSTRIJDLEIDER = 4;
 const BEHEERDER = 8;
-const ONTWIKKElAAR = 9;
+const ONTWIKKELAAR = 9;
+// gebruiker.rol en speler.rol char(1)
+const rol_BESTUUR = "b";
+const rol_GEREGISTREERD = "g";
+const rol_IEDEREEN = "i";
+const rol_KIJKER = "k";
+const rol_ONTWIKKELAAR = "o";
+const rol_SYSTEEMBEHEER = "s";
+const rol_TEAMLEIDER = "t";
+const rol_VASTE_SPELER = "v";
+const rol_WEDSTRIJDLEIDER = "w";
 
 const functieInvullen = new Map ([
-    [ONTWIKKElAAR, "ontwikkelaar"],
+    [ONTWIKKELAAR, "ontwikkelaar"],
     [BEHEERDER, "systeembeheerder"],
     [WEDSTRIJDLEIDER, "wedstrijdleider"],
     [BESTUUR, "bestuur"],
@@ -689,6 +711,7 @@ function gebruikerFunctie(speler) {
 const MENU = "menu"; // TODO verplaatsen naar html.js
 
 export { // ES6 voor browser,
+
     vragen,
     key,                   // (object)
     // mutatie.invloed
@@ -733,7 +756,7 @@ export { // ES6 voor browser,
     NIET_MEEDOEN,          // na afzeggen
     ONEVEN,
     PLANNING,
-    REGLEMENTAIRE_REMISE,  // vrijgesteld
+    REGLEMENTAIRE_REMISE,  // bye of vrijgesteld
     EXTERN_THUIS,          // na aanmelden voor externe partij thuis
     EXTERN_UIT,            // na aanmelden voor externe partij uit
     REGLEMENTAIR_VERLIES,
@@ -751,7 +774,7 @@ export { // ES6 voor browser,
     THUIS,
     UIT,
     wedstrijdVoluit,       // (ronde)
-    resultaatInvullen,
+    resultatenInvullen,
     planningInvullen,
     isPlanning,            // (uitslag)
     isPaar,                // (uitslag)
@@ -765,7 +788,16 @@ export { // ES6 voor browser,
     BESTUUR,
     WEDSTRIJDLEIDER,
     BEHEERDER,
-    ONTWIKKElAAR,
+    ONTWIKKELAAR,
+    // gebruiker.rol en speler.rol char(1)
+    rol_BESTUUR,
+    rol_GEREGISTREERD,
+    rol_IEDEREEN,
+    rol_KIJKER,
+    rol_ONTWIKKELAAR,
+    rol_SYSTEEMBEHEER,
+    rol_TEAMLEIDER,
+    rol_WEDSTRIJDLEIDER,
     functieInvullen,
     gebruikerFunctie,      // (speler)
     // html

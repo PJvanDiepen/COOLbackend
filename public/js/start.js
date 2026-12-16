@@ -15,6 +15,7 @@ import * as zyq from "./zyq.js";
 
 (async function() {
     await init();
+    console.log("start.js");
     html.id("kop").textContent =
         `${o_o_o.vereniging}${html.SCHEIDING}${db.seizoenVoluit(o_o_o)}${html.SCHEIDING}${db.teamVoluit(o_o_o.competitie)}`;
     const plaatje = html.id("plaatje");

@@ -64,7 +64,7 @@ async function agenda(knsbNummer, lijst) {
 }
 
 function chess960(w) { // TODO verwijderen en teamVoluit aanpassen
-    return w.teamCode === db.INTERNE_COMPETITIE && w.rondeNummer === 16
+    return w.teamCode === db.INTERNE_COMPETITIE && w.rondeNummer === 27 // ronde 6, 16 en 27
        ? "chess 960" : db.teamVoluit(w.teamCode);
 }
 
