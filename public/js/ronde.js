@@ -20,7 +20,7 @@ import * as zyq from "./zyq.js";
     const zwart = Number(html.params.get("zwart"));
 
     html.menu(zyq.gebruiker.mutatieRechten,
-        [db.ONTWIKKElAAR, `backup uitslagen ronde ${rondeNummer}` , async function () {
+        [db.ONTWIKKELAAR, `backup uitslagen ronde ${rondeNummer}` , async function () {
             zyq.backupSQL("uitslag", await zyq.serverFetch(
                 `/${o_o_o.club}/${o_o_o.seizoen}/${o_o_o.team}/${rondeNummer}/backup/uitslagen/${rondeNummer}`));
         }],
@@ -90,7 +90,7 @@ function uitslagWijzigen(rondeNummer, uitslag, resultaat) {
 
 // TODO zie api.js function gebruikerRechten(uuid)
 function resultatenInvullen(uitslag)  {
-    if (zyq.gebruiker.mutatieRechten >= db.rol_WEDSTRIJDLEIDER) {
+    if (zyq.gebruiker.mutatieRechten >= db.WEDSTRIJDLEIDER) {
         return true;
     } else if (zyq.gebruiker.mutatieRechten >= db.GEREGISTREERD) {
         return uitslag.knsbNummer === zyq.gebruiker.knsbNummer || uitslag.tegenstanderNummer === zyq.gebruiker.knsbNummer;

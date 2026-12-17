@@ -17,7 +17,7 @@ import * as zyq from "./zyq.js";
     competitieTitel();
     const rondeNummer = Number(html.params.get("ronde"));
     html.menu(zyq.gebruiker.mutatieRechten,
-        [db.rol_IEDEREEN, `Rondenlijst na ronde ${rondeNummer}`, function () {
+        [db.IEDEREEN, `Rondenlijst na ronde ${rondeNummer}`, function () {
         html.anderePagina(`rondenlijst.html?ronde=${rondeNummer}`);
     }]);
     await teamSelecteren(o_o_o.competitie);
@@ -49,8 +49,6 @@ import * as zyq from "./zyq.js";
     html.id("kop").textContent =
         `${db.seizoenVoluit(o_o_o)}${html.SCHEIDING}ranglijst na ronde ${rondeNummer}`;
     const lijst = html.id("tabel");
-    console.log(">>> o_o_o.versie: ");
-    console.log(o_o_o.versie);
     const spelers = (await ranglijst(rondeNummer)).filter(function (speler) {
         return speler.intern() || speler.oneven() || speler.extern() || alleLeden;
     });

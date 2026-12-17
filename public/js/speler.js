@@ -11,7 +11,7 @@ import * as zyq from "./zyq.js";
     await init();
     competitieTitel();
     html.menu(zyq.gebruiker.mutatieRechten,
-        [db.rol_WEDSTRIJDLEIDER, `agenda van ${o_o_o.naam}`, function () {
+        [db.WEDSTRIJDLEIDER, `agenda van ${o_o_o.naam}`, function () {
             html.anderePagina(`agenda.html?gebruiker=${o_o_o.speler}&naamGebruiker=${o_o_o.naam}`);
         }],
         [db.ONTWIKKELAAR, `backup uitslagen ${o_o_o.naam}` , async function () {

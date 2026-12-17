@@ -46,7 +46,7 @@ function zelfdeDatum(datum1, datum2) {
     console.log(`kludge: ${kludge()}`);
     html.urlVerwerken({
         club: 0,
-        seizoen: "2526",
+        seizoen: "2627",
         competitie: db.INTERNE_COMPETITIE
     });
     console.log(html.url);
@@ -61,7 +61,7 @@ function zelfdeDatum(datum1, datum2) {
 
     const x = {
         clubCode: db.WAAGTOREN,
-        seizoen: "2526",
+        seizoen: "2627",
         teamCode: db.INTERNE_COMPETITIE,
         rondeNummer: 2
     };
@@ -69,7 +69,7 @@ function zelfdeDatum(datum1, datum2) {
     console.log("groei", await db.groei(x));
     const y = {
         clubCode: db.WAAGTOREN,
-        seizoen: "2526",
+        seizoen: "2627",
         teamCode: "5",
         rondeNummer: 2,
         knsbNummer: 6212404
