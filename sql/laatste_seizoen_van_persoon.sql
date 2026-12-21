@@ -239,5 +239,8 @@ insert into team (clubCode, seizoen, teamCode, reglement, maand, jaar, bond, pou
 insert into speler (clubCode, seizoen, teamCode, nhsbTeam, knsbTeam, knsbNummer, knsbRating, datum, interneRating, intern1, intern2, intern3, intern4, intern5, rol) values
 (0, "2627", "rol", "", "", 6212404, 1752, '2026-09-01', 1752, "", "", "", "", "", "b");
 
+insert into speler (clubCode, seizoen, teamCode, nhsbTeam, knsbTeam, knsbNummer, knsbRating, datum, interneRating, intern1, intern2, intern3, intern4, intern5, rol) values
+(0, "2627", "rol", "", "", 97, 0, '2026-09-01', 0, "", "", "", "", "", "o");
+
 select * from speler where clubCode = 0 and seizoen = "2627" and knsbNummer = 6212404; -- and teamCode = "rol";  
 delete from speler where clubCode = 0 and seizoen = "2627" and knsbNummer = 6212404 and teamCode = "rol";  

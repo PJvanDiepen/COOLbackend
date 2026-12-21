@@ -258,7 +258,7 @@ Frontend: o_o_o.js
 
     Frontend: bestuur.js
 
-   TODO AI-voorbeeld: laatste uitslag per persoon
+   Laatste uitslag en spelersgegevens per persoon.
    */
     url.get("/personen/laatste/uitslag", async function (ctx) {
     ctx.body = await Persoon.query()
@@ -272,24 +272,28 @@ Frontend: o_o_o.js
             })
             .where("u.clubCode", 0)
             .whereNotIn("u.resultaten", ["", "a", "o"]))
+        .with("interne", function (qb) {
+            qb.from("speler").select("*")
+                .where("clubCode", 0).where("seizoen", "2627").where("teamCode", "int");
+        })
+        .with("rol", function (qb) {
+            qb.from("speler").select("*")
+                .where("clubCode", 0).where("seizoen", "2627").where("teamCode", "rol");
+        })
         .select(
             "p.*",
-            "s.clubCode", "s.seizoen", "s.teamCode",
-            "s.nhsbTeam", "s.knsbTeam", "s.knsbRating", "s.rol",
+            "interne.clubCode", "interne.seizoen", "interne.teamCode",
+            "interne.nhsbTeam", "interne.knsbTeam", "interne.knsbRating", "interne.rol",
             "g.mutatieRechten",
-            "u.datum", "u.resultaten", "u.seizoen as laatsteSeizoen"
+            "u.datum", "rol.teamCode", "rol.rol"
         )
         .from("persoon as p")
         .leftJoin("laatste_uitslag as u", function () {
             this.on("u.knsbNummer", "=", "p.knsbNummer")
                 .onVal("u.volgorde", "=", 1);
         })
-        .leftJoin("speler as s", function () {
-            this.on("s.clubCode", "=", "u.clubCode")
-                .andOn("s.seizoen", "=", "u.seizoen")
-                .andOn("s.teamCode", "=", "u.teamCode")
-                .andOn("s.knsbNummer", "=", "p.knsbNummer");
-        })
+        .leftJoin("interne", "interne.knsbNummer", "p.knsbNummer")
+        .leftJoin("rol", "rol.knsbNummer", "p.knsbNummer")
         .leftJoin("gebruiker as g", "g.knsbNummer", "p.knsbNummer")
         .orderBy("p.naam");
     });

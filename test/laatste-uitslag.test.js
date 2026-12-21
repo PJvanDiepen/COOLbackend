@@ -44,7 +44,10 @@ test("laatste uitslag endpoint builds the ranked results query", async () => {
         await handler(ctx);
         assert.match(ctx.body.sql, /row_number\(\) over \(partition by `u`\.`knsbNummer` order by `u`\.`datum` desc\) as `volgorde`/i);
         assert.match(ctx.body.sql, /left join `laatste_uitslag` as `u`/i);
-        assert.deepEqual(ctx.body.bindings, [0, "", "a", "o", 1]);
+        assert.match(ctx.body.sql, /left join `interne` on `interne`\.`knsbNummer` = `p`\.`knsbNummer`/i);
+        assert.match(ctx.body.sql, /left join `rol` on `rol`\.`knsbNummer` = `p`\.`knsbNummer`/i);
+        assert.match(ctx.body.sql, /`interne`\.`rol`, `g`\.`mutatieRechten`, `u`\.`datum`, `rol`\.`teamCode`, `rol`\.`rol`/i);
+        assert.deepEqual(ctx.body.bindings, [0, "", "a", "o", 0, "2627", "int", 0, "2627", "rol", 1]);
     } finally {
         Persoon.query = query;
         await knex.destroy();
