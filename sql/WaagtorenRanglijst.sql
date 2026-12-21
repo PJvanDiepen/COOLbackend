@@ -1,6 +1,6 @@
 use waagtoren;
 
-drop function rating; -- 0-0-0.nl versie 0.8.59
+drop function rating; -- 0-0-0.nl versie 0.8.73
 
 delimiter $$
 create function rating(clubCode int, seizoen char(4), knsbNummer int)
@@ -10,7 +10,7 @@ begin
     select s.interneRating
     into interneRating
     from speler s
-    where s.clubCode = clubCode and s.seizoen = seizoen and s.knsbNummer = knsbNummer;
+    where s.clubCode = clubCode and s.seizoen = seizoen and s.teamCode = "int" and s.knsbNummer = knsbNummer; -- uitsluitend voor interne competitie
     return interneRating;
 end;
 $$

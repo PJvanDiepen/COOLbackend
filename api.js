@@ -433,6 +433,7 @@ Frontend: o_o_o.js
             .join("persoon", "persoon.knsbNummer", "speler.knsbNummer")
             .where("clubCode",ctx.params.club)
             .where("seizoen", ctx.params.seizoen)
+            .where("teamCode", ctx.params.competitie)
             .orderBy("totalen", "desc");
     });
 
