@@ -1,5 +1,6 @@
 0-0-0 versie 0.8.73 heeft patches in:
 
+api.js
 agenda.js
 reglement.js
 rondenlijst.js

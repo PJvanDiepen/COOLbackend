@@ -36,8 +36,6 @@ const ratinglijstMaandJaarInvullen = new Map([]); // [naam CSV-bestand, [maand, 
             }
             console.log({mutaties});
         }]);
-    console.log("--- tot hier! ---");
-    console.log(db.tak(o_o_o.club, o_o_o.seizoen).seizoenTekst); // TODO zyq.seizoenVoluit vervangen
     html.id("kop").textContent =
         `${db.seizoenVoluit(o_o_o)}${html.SCHEIDING}overzicht voor bestuur`;
     await ledenLijst(
@@ -60,7 +58,8 @@ async function ledenLijst(personen, lidNummer, competities, lijst, leden) {
         "", // knsbTeam
         "", // nhsbTeam
         "", // competities
-        "")); // functie
+        "", // functie
+        "")); // seizoen
     let aantalGebruikers = 0;
     let aantalPerTeam = {};
     const teams = await zyq.localFetch(`/${o_o_o.club}/${o_o_o.seizoen}/teams`); // competities en teams
@@ -115,7 +114,8 @@ async function ledenLijst(personen, lidNummer, competities, lijst, leden) {
                     lid.knsbTeam === null ? "" : lid.knsbTeam,
                     lid.nhsbTeam === null ? "" : lid.nhsbTeam,
                     lid.intern1 === null ? "" : [lid.intern1, lid.intern2, lid.intern3, lid.intern4, lid.intern5].join(", "),
-                    lid.mutatieRechten === null ? "" : db.gebruikerFunctie(lid)
+                    lid.mutatieRechten === null ? "" : db.gebruikerFunctie(lid),
+                    "TODO"
                 ));
             }
         }

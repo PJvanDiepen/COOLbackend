@@ -231,6 +231,7 @@ Refresh Android cache
 - [SEO for beginners](https://moz.com/beginners-guide-to-seo)
 
 # Interessant 
+- [Webdesign voor UK Goverment](https://www.gov.uk/service-manual/technology/using-progressive-enhancement)
 - [Framework benchmarks](https://framework-benchmarks.as93.net/)
 - [AI van Microsoft](https://microsoft.github.io/genaiscript/)
 - [api voor frontend](https://www.smashingmagazine.com/2022/09/javascript-api-guide/)

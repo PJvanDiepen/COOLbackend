@@ -681,12 +681,11 @@ const WEDSTRIJDLEIDER = 4;
 const BEHEERDER = 8;
 const ONTWIKKELAAR = 9;
 // gebruiker.rol en speler.rol char(1)
+const rol_APPLICATIE_BEHEERDER = "a";
 const rol_BESTUUR = "b";
-const rol_GEREGISTREERD = "g";
-const rol_IEDEREEN = "i";
-const rol_KIJKER = "k";
+const rol_NIET_SPELENDE_TEAMLEIDER = "n";
 const rol_ONTWIKKELAAR = "o";
-const rol_SYSTEEMBEHEER = "s";
+const rol_SECRETARIS = "s";
 const rol_TEAMLEIDER = "t";
 const rol_VASTE_SPELER = "v";
 const rol_WEDSTRIJDLEIDER = "w";
@@ -790,13 +789,13 @@ export { // ES6 voor browser,
     BEHEERDER,
     ONTWIKKELAAR,
     // gebruiker.rol en speler.rol char(1)
+    rol_APPLICATIE_BEHEERDER,
     rol_BESTUUR,
-    rol_GEREGISTREERD,
-    rol_IEDEREEN,
-    rol_KIJKER,
+    rol_NIET_SPELENDE_TEAMLEIDER,
     rol_ONTWIKKELAAR,
-    rol_SYSTEEMBEHEER,
+    rol_SECRETARIS,
     rol_TEAMLEIDER,
+    rol_VASTE_SPELER,
     rol_WEDSTRIJDLEIDER,
     functieInvullen,
     gebruikerFunctie,      // (speler)

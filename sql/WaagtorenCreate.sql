@@ -31,6 +31,7 @@ create table persoon (
 
 drop table if exists gebruiker; -- 0-0-0.nl versie 0.8.66
 -- TODO mutatieRechten en datumEmail verwijderen
+-- TODO geboorteDatum toevoegen na knsbNummer
 create table gebruiker (
 	knsbNummer int not null,
     mutatieRechten int not null,

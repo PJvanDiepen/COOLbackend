@@ -28,7 +28,7 @@ const teamLeiders = new Map([ // TODO synchroniseren met server
     ["n4", {naam: "Peter Duijs", knsbNummer: 8485059}],
     ["n5", {naam: "Ronald Kamps", knsbNummer: 7321534}],
     ["nv1", {naam: "Jos Albers", knsbNummer: 8950876}],
-    ["nv2", {naam:"???", knsbNummer: 97}]]);
+    ["nv2", {naam:"Amit Roy", knsbNummer: 9176024}]]);
 
 (async function() {
     await init();

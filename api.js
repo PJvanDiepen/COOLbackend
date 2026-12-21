@@ -248,16 +248,52 @@ Frontend: o_o_o.js
 
     /*
     -- alle personen met spelers per seizoen
-    with s as
-    (select * from speler where clubCode = @club and seizoen = @seizoen)
-    select p.*, s.*, gebruiker.mutatieRechten, gebruiker.datumEmail
+    with interne as
+        (select * from speler where clubCode = @club and seizoen = @seizoen and teamCode = "int")
+    select p.*, interne.*, gebruiker.mutatieRechten, gebruiker.datumEmail
     from persoon p
-    left join s on s.knsbNummer = p.knsbNummer
+    left join interne on interne.knsbNummer = p.knsbNummer
     left join gebruiker g on g.knsbNummer = p.knsbNummer
     order by naam;
 
     Frontend: bestuur.js
-     */
+
+   TODO AI-voorbeeld: laatste uitslag per persoon
+   */
+    url.get("/personen/laatste/uitslag", async function (ctx) {
+    ctx.body = await Persoon.query()
+        .with("laatste_uitslag",
+            Persoon.knex().queryBuilder() // omdat rowNumber in objection niet werkt
+            .from("uitslag as u")
+            .select("u.*")
+            .rowNumber("volgorde", function () {
+                this.partitionBy("u.knsbNummer")
+                    .orderBy("u.datum", "desc");
+            })
+            .where("u.clubCode", 0)
+            .whereNotIn("u.resultaten", ["", "a", "o"]))
+        .select(
+            "p.*",
+            "s.clubCode", "s.seizoen", "s.teamCode",
+            "s.nhsbTeam", "s.knsbTeam", "s.knsbRating", "s.rol",
+            "g.mutatieRechten",
+            "u.datum", "u.resultaten", "u.seizoen as laatsteSeizoen"
+        )
+        .from("persoon as p")
+        .leftJoin("laatste_uitslag as u", function () {
+            this.on("u.knsbNummer", "=", "p.knsbNummer")
+                .onVal("u.volgorde", "=", 1);
+        })
+        .leftJoin("speler as s", function () {
+            this.on("s.clubCode", "=", "u.clubCode")
+                .andOn("s.seizoen", "=", "u.seizoen")
+                .andOn("s.teamCode", "=", "u.teamCode")
+                .andOn("s.knsbNummer", "=", "p.knsbNummer");
+        })
+        .leftJoin("gebruiker as g", "g.knsbNummer", "p.knsbNummer")
+        .orderBy("p.naam");
+    });
+
     url.get("/:club/:seizoen/personen", async function (ctx) {
         ctx.body = await Persoon.query()
             .with("s", function (qb) {
@@ -1703,7 +1739,7 @@ const teamLeiders = new Map([ // TODO synchroniseren met browser
     ["n4", 8485059], // Peter Duijs
     ["n5", 7321534], // Ronald Kamps
     ["v1", 8950876], // Jos Albers
-    ["v2", 97]]);    // wie o wie?
+    ["v2", 9176024]]); // Amit Roy
 
 // TODO verplaatsen naar db.js en db.cjs
 async function gebruikerRechten(uuid) {

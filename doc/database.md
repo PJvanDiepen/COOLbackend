@@ -96,21 +96,25 @@ krijgen een tijdelijk nummer in de reeks vanaf `knsbNummer = 100` tot `knsbNumme
 ## Gebruiker
 ```
 knsbNummer INT
+geboorteDatum DATE
 uuidToken CHAR(36)
 email VARCHAR(100)
 telefoon CHAR(15)
 voorkeur CHAR(1)
 clubCode INT
-rol CHAR(1)
+UNIQUE KEY (knsbNummer)
 PRIMARY KEY (uuidToken)
 FOREIGN KEY (knsbNummer) REFERENCES Persoon (knsbNummer)
 ```
 
-De gebruikers van 0-0-0 staan in `Gebruiker`. 0-0-0 herkent een gebuiker aan het `uuidToken`, 
-dat is opgeslagen op de computer van de gebruiker.
+De gebruikers van 0-0-0 staan in `Gebruiker`. 0-0-0 herkent een gebruiker aan het `uuidToken`, 
+dat is opgeslagen op als `localStorage` van 0-0-0.nl op een apparaat van de gebruiker.
+Verder is een gebruiker herkenbaar aan het `knsbNummer` en eventueel aan de `geboorteDatum`.
 Een gebruiker van 0-0-0 kan zich aanmelden met een `email` en/of een `telefoon` en krijgt dan
 van de systeembeheerder een `uuidToken`.
-In `voorkeur` staat welk contact: email, WhasApp, Signal, enz. de gebruiker wil gebruiken 
+Indien het `uuidToken` is gewist van kan de gebruiker zich opnieuw aanmelden met
+`naam`, `geboorteDatum`, `email` en/of `telefoon`.
+In `voorkeur` staat welk contact: e-mail, WhatsApp, Signal, enz. de gebruiker wil gebruiken 
 voor de teamleider, wedstrijdleider van een competitie en het bestuur van de schaakvereniging.
 
 ## Speler
@@ -136,9 +140,6 @@ De `interneRating` wordt gebruikt voor de `subgroep` van de interne competitie.
 
 De verschillende rollen van spelers worden vastgelegd in `rol`:
 - `b = BESTUUR`
-- `g = GEREGISTREERD` gebruiker
-- `i = IEDEREEN`
-- `k = KIJKER` van andere schaakvereniging
 - `o = ONTWIKKELAAR`
 - `s = SYSTEEMBEHEER`
 - `t = TEAMLEIDER` van een team
@@ -150,6 +151,9 @@ in combinatie met `clubCode`, `seizoen` en de `teamCode` van competitie of team.
 Een speler kan namelijk spelen in meerdere competities en teams.
 De `rol` van ontwikkelaar, systeembeheerder of bestuurder geldt voor een schaakvereniging en
 is vastgelegd in `Speler` in combinatie met `clubCode`, `seizoen` en `teamCode = rol`.
+
+Na afloop van een `seizoen` is `Speler` overbodig voor wat betreft `rol`, maar niet indien
+`interneRating` nodig is voor de berekening van de ranglijst van een interne competitie. 
 
 ## Team
 ```
@@ -168,7 +172,7 @@ Het seizoen van een schaakvereniging loopt meestal van eind augustus tot juni.
 
 Voorlopig is er 1 database namelijk van de Waagtoren vanaf seizoen 2018-2019. 
 `ClubCode = 0` verwijst naar de Waagtoren.
-Deze seizoensgegevens zijn vastgelegd als `seizoen = '1819'`.
+Deze seizoensgegevens zijn vastgelegd als `seizoen = '1819'.
 
 Elk seizoen krijgt een verwijzing naar de juiste `versie` van parameters en formules
 voor de berekening van de ranglijst volgens `Reglement`.
