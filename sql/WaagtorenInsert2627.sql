@@ -1818,15 +1818,19 @@ set @ronde = 2;
 select * from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 delete from uitslag where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
 
-select * from ronde where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
-update ronde set datum = '2026-11-24' where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
-update uitslag set datum = '2026-11-24' where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = @ronde;
+select * from ronde where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = 1; -- TODO local steeds opnieuw
+update ronde set datum = '2026-10-27' where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = 1;
+update uitslag set datum = '2026-10-27' where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = 1;
+
+select * from ronde where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = 2; -- TODO local steeds opnieuw
+update ronde set datum = '2026-11-24' where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = 2;
+update uitslag set datum = '2026-11-24' where clubCode = 0 and seizoen = @seizoen and teamCode = @team and rondeNummer = 2;
 
 insert into uitslag (clubCode, seizoen, teamCode, rondeNummer, bordNummer, knsbNummer, partij, witZwart, tegenstanderNummer, resultaat, resultaten, datum, competitie) values
-(0, "2627", "kbe", 1, 1, 7970094, "e", "z", 0, "1", "1", '2026-11-01', "int"),
-(0, "2627", "kbe", 1, 2, 7657342, "e", "w", 0, "½", "½", '2026-11-01', "int"),
-(0, "2627", "kbe", 1, 3, 7428960, "e", "z", 0, "1", "1", '2026-11-01', "int"),
-(0, "2627", "kbe", 1, 4, 8096242, "e", "w", 0, "0", "0", '2026-11-01', "int"),
+(0, "2627", "kbe", 1, 1, 7970094, "e", "z", 0, "1", "1", '2026-10-27', "int"),
+(0, "2627", "kbe", 1, 2, 7657342, "e", "w", 0, "½", "½", '2026-10-27', "int"),
+(0, "2627", "kbe", 1, 3, 7428960, "e", "z", 0, "1", "1", '2026-10-27', "int"),
+(0, "2627", "kbe", 1, 4, 8096242, "e", "w", 0, "0", "0", '2026-10-27', "int"),
 (0, "2627", "kbe", 2, 1, 7970094, "e", "z", 0, "1", "1", '2026-11-24', "int"),
 (0, "2627", "kbe", 2, 2, 7428960, "e", "w", 0, "1", "1", '2026-11-24', "int"),
 (0, "2627", "kbe", 2, 3, 5968611, "e", "z", 0, "1", "1", '2026-11-24', "int"),

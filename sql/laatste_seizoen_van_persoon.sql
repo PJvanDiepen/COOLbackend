@@ -234,13 +234,23 @@ FROM persoon p
 ORDER BY p.naam;
 
 insert into team (clubCode, seizoen, teamCode, reglement, maand, jaar, bond, poule, omschrijving, borden, teamleider) values
-(0, "2627", "rol", 0, 0, 0, "", "", "test", 0, 0);
+(0, "2627", "rol", 0, 0, 0, "", "", "rol = a, b of s", 0, 0);
+insert into team (clubCode, seizoen, teamCode, reglement, maand, jaar, bond, poule, omschrijving, borden, teamleider) values
+(0, "2627", "n0", 0, 0, 0, "", "", 'NHSB bij andere schaakvereniging', 0, 0);
+update team set omschrijving = "rol = a, b of s" where clubCode = 0 and seizoen = "2627" and teamCode = "rol";
+update team set omschrijving = "NHSB Top" where clubCode = 0 and seizoen = "2627" and teamCode = "n1";
+select * from team where clubCode = 0 and seizoen = "2627";
 
 insert into speler (clubCode, seizoen, teamCode, nhsbTeam, knsbTeam, knsbNummer, knsbRating, datum, interneRating, intern1, intern2, intern3, intern4, intern5, rol) values
 (0, "2627", "rol", "", "", 6212404, 1752, '2026-09-01', 1752, "", "", "", "", "", "b");
+insert into speler (clubCode, seizoen, teamCode, nhsbTeam, knsbTeam, knsbNummer, knsbRating, datum, interneRating, intern1, intern2, intern3, intern4, intern5, rol) values
+(0, "2627", "4", "", "", 6212404, 1752, '2026-09-01', 1752, "", "", "", "", "", "t");
+insert into speler (clubCode, seizoen, teamCode, nhsbTeam, knsbTeam, knsbNummer, knsbRating, datum, interneRating, intern1, intern2, intern3, intern4, intern5, rol) values
+(0, "2627", "n4", "", "", 6212404, 1752, '2026-09-01', 1752, "", "", "", "", "", "v");
 
 insert into speler (clubCode, seizoen, teamCode, nhsbTeam, knsbTeam, knsbNummer, knsbRating, datum, interneRating, intern1, intern2, intern3, intern4, intern5, rol) values
 (0, "2627", "rol", "", "", 97, 0, '2026-09-01', 0, "", "", "", "", "", "o");
 
 select * from speler where clubCode = 0 and seizoen = "2627" and knsbNummer = 6212404; -- and teamCode = "rol";  
 delete from speler where clubCode = 0 and seizoen = "2627" and knsbNummer = 6212404 and teamCode = "rol";  
+update speler set rol = "w" where clubCode = 0 and seizoen = "2627" and knsbNummer = 6212404 and teamCode = "int";  

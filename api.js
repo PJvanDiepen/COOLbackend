@@ -262,16 +262,7 @@ Frontend: o_o_o.js
    */
     url.get("/personen/laatste/uitslag", async function (ctx) {
     ctx.body = await Persoon.query()
-        .with("laatste_uitslag",
-            Persoon.knex().queryBuilder() // omdat rowNumber in objection niet werkt
-            .from("uitslag as u")
-            .select("u.*")
-            .rowNumber("volgorde", function () {
-                this.partitionBy("u.knsbNummer")
-                    .orderBy("u.datum", "desc");
-            })
-            .where("u.clubCode", 0)
-            .whereNotIn("u.resultaten", ["", "a", "o"]))
+
         .with("interne", function (qb) {
             qb.from("speler").select("*")
                 .where("clubCode", 0).where("seizoen", "2627").where("teamCode", "int");
@@ -280,18 +271,23 @@ Frontend: o_o_o.js
             qb.from("speler").select("*")
                 .where("clubCode", 0).where("seizoen", "2627").where("teamCode", "rol");
         })
+        .with("laatste", function (qb) {
+            qb.from("uitslag")
+                .select("knsbNummer")
+                .max("datum as datum")
+                .where("clubCode", 0)
+                .whereNotIn("resultaten", ["", "a", "o"])
+                .groupBy("knsbNummer")
+        })
         .select(
             "p.*",
             "interne.clubCode", "interne.seizoen", "interne.teamCode",
             "interne.nhsbTeam", "interne.knsbTeam", "interne.knsbRating", "interne.rol",
             "g.mutatieRechten",
-            "u.datum", "rol.teamCode", "rol.rol"
+            "laatste.datum", "rol.teamCode", "rol.rol"
         )
         .from("persoon as p")
-        .leftJoin("laatste_uitslag as u", function () {
-            this.on("u.knsbNummer", "=", "p.knsbNummer")
-                .onVal("u.volgorde", "=", 1);
-        })
+        .leftJoin("laatste", "laatste.knsbNummer", "p.knsbNummer")
         .leftJoin("interne", "interne.knsbNummer", "p.knsbNummer")
         .leftJoin("rol", "rol.knsbNummer", "p.knsbNummer")
         .leftJoin("gebruiker as g", "g.knsbNummer", "p.knsbNummer")
