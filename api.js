@@ -259,37 +259,62 @@ Frontend: o_o_o.js
     Frontend: bestuur.js
 
    Laatste uitslag en spelersgegevens per persoon.
+
+   .where(fn("substring", ref("uitslag.resultaten"), 1, 1),"n")
    */
     url.get("/personen/laatste/uitslag", async function (ctx) {
     ctx.body = await Persoon.query()
-
         .with("interne", function (qb) {
-            qb.from("speler").select("*")
-                .where("clubCode", 0).where("seizoen", "2627").where("teamCode", "int");
+            qb.from("speler")
+                .select("*")
+                .where("clubCode", 0)
+                .where("seizoen", "2627")
+                .where("teamCode", db.INTERNE_COMPETITIE);
+        })
+        .with("knsb", function (qb) {
+            qb.from("speler")
+                .select("knsbNummer", "teamCode as KNSB")
+                .where("clubCode", 0)
+                .where("seizoen", "2627")
+                .whereRaw('?? REGEXP ?', ['teamCode', '^[0-9]+$']);
+        })
+        .with("nhsb", function (qb) {
+            qb.from("speler")
+                .select("knsbNummer", "teamCode as NHSB")
+                .where("clubCode", 0)
+                .where("seizoen", "2627")
+                .where(fn("substring", ref("teamCode"), 1, 1),"n");
         })
         .with("rol", function (qb) {
-            qb.from("speler").select("*")
-                .where("clubCode", 0).where("seizoen", "2627").where("teamCode", "rol");
+            qb.from("speler")
+                .select("*")
+                .where("clubCode", 0)
+                .where("seizoen", "2627")
+                .where("teamCode", "rol");
         })
         .with("laatste", function (qb) {
             qb.from("uitslag")
                 .select("knsbNummer")
-                .max("datum as datum")
+                .max("datum as uitslagDatum") // max(datum) heeft een naam nodig!
                 .where("clubCode", 0)
                 .whereNotIn("resultaten", ["", "a", "o"])
                 .groupBy("knsbNummer")
         })
         .select(
             "p.*",
-            "interne.clubCode", "interne.seizoen", "interne.teamCode",
+            "interne.teamCode",
             "interne.nhsbTeam", "interne.knsbTeam", "interne.knsbRating", "interne.rol",
+            "knsb.KNSB",
+            "nhsb.NHSB",
             "g.mutatieRechten",
-            "laatste.datum", "rol.teamCode", "rol.rol"
+            "laatste.uitslagDatum", "rol.teamCode", "rol.rol"
         )
         .from("persoon as p")
-        .leftJoin("laatste", "laatste.knsbNummer", "p.knsbNummer")
         .leftJoin("interne", "interne.knsbNummer", "p.knsbNummer")
+        .leftJoin("knsb", "knsb.knsbNummer", "p.knsbNummer")
+        .leftJoin("nhsb", "nhsb.knsbNummer", "p.knsbNummer")
         .leftJoin("rol", "rol.knsbNummer", "p.knsbNummer")
+        .leftJoin("laatste", "laatste.knsbNummer", "p.knsbNummer")
         .leftJoin("gebruiker as g", "g.knsbNummer", "p.knsbNummer")
         .orderBy("p.naam");
     });
