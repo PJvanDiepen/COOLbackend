@@ -6,8 +6,8 @@
     <title>Bestuur</title>
     <link rel="stylesheet" type="text/css" href="css/o_o_o.css">
     <style>
-         #competities td:nth-child(3), #tabel td:nth-child(3), #tabel td:nth-child(4) {
-            text-align: right; /* aantal, interne en KNSB rating */
+         #aantallen td:nth-child(1) {
+            text-align: right;
          }
          #competities td:nth-child(2), #ratinglijsten td:nth-child(2), #tabel td:nth-child(5), #tabel td:nth-child(6) {
             text-align: center; /* code, knsb en nhsb */
@@ -17,11 +17,10 @@
 <body>
     <select id="menu"></select>
     <h1 id="kop"></h1>
-    <table id ="competities">
+    <table id ="aantallen">
         <tr>
-            <th></th>
-            <th>code</th>
             <th>aantal</th>
+            <th></th>
         </tr>
     </table>
     <details>
@@ -48,17 +47,15 @@
         </p>
         <p id="informeer"></p>
     </details>
-    <table id="tabel">
+    <table id="lijst">
         <tr>
             <th></th>
             <th></th>
             <th>rating</th>
-            <th>intern</th>
             <th>knsb</th>
             <th>nhsb</th>
-            <th>competities</th>
-            <th>gebruiker</th>
-            <th>seizoen</th>
+            <th>rollen</th>
+            <th>laatste</th>
         </tr>
     </table>
     <script type="module" src="js/bestuur.js"></script>

@@ -8,13 +8,13 @@ import * as zyq from "./zyq.js";
 
 /*
     verwerk lid=<knsbNummer>
-         of leden=<teamCode> alle leden of selectie
  */
 const ratinglijstMaandJaarInvullen = new Map([]); // [naam CSV-bestand, [maand, jaar]]
 
 (async function() {
     await init();
     const personen = await zyq.serverFetch(`/${o_o_o.club}/${o_o_o.seizoen}/personen`);
+    console.log(personen);
     html.menu(zyq.gebruiker.mutatieRechten,
         [db.ONTWIKKELAAR, "speler conversie", async function() {
             let mutaties = 0;
@@ -41,96 +41,51 @@ const ratinglijstMaandJaarInvullen = new Map([]); // [naam CSV-bestand, [maand, 
     await ledenLijst(
         personen,
         Number(html.params.get("lid")),
-        html.id("competities"),
-        html.id("tabel"),
-        html.params.get("leden"));
+        html.id("aantallen"),
+        html.id("lijst"));
     await alleRatinglijsten(html.id("ratinglijsten"));
     await leesRatinglijst(html.id("csvFile"), html.id("informeer"));
 })();
 
-async function ledenLijst(personen, lidNummer, competities, lijst, leden) {
-    competities.append(html.rij("personen in 0-0-0", "", personen.length - 11)); // aantal personen zonder onbekend en 10 x niemand
+async function ledenLijst(personen, lidNummer, aantallen, lijst) {
     lijst.append(html.rij(
         html.naarPagina(`aanmelden.html`, "----- iemand toevoegen -----"),
         "", // knsbNummer
         "", // knsbRating
-        "", // eventueel interne rating
         "", // knsbTeam
         "", // nhsbTeam
-        "", // competities
-        "", // functie
-        "")); // seizoen
+        "", // rollen
+        "")); // laatste
     let aantalGebruikers = 0;
-    let aantalPerTeam = {};
-    const teams = await zyq.localFetch(`/${o_o_o.club}/${o_o_o.seizoen}/teams`); // competities en teams
-    for (const team of teams) {
-        if (db.isCompetitie(team) || db.isTeam(team)) {
-            aantalPerTeam[team.teamCode] = 0;
-        }
-    }
+    let aantalLeden = 0;
+    let aantalNietKnsb = 0;
     for (const lid of personen) {
-        let lidInLijst = leden ? leden === "alle" : true;
         const knsbNummer = Number(lid.knsbNummer);
-        if (knsbNummer > 100) {
-            if (lid.mutatieRechten !== null) {
-                aantalGebruikers++;
+        if (lid.mutatieRechten) {
+            aantalGebruikers++;
+        }
+        if (knsbNummer > db.TIJDELIJK_LID_NUMMER && lid.datum) { // filter op vereniging TODO op seizoen
+            aantalLeden++;
+            if (knsbNummer < db.KNSB_NUMMER) {
+                aantalNietKnsb++;
             }
-            if (lid.knsbTeam !== null && lid.knsbTeam) {
-                aantalPerTeam[lid.knsbTeam]++;
-                lidInLijst = lidInLijst || leden === lid.knsbTeam;
-            }
-            if (lid.nhsbTeam !== null && lid.nhsbTeam) {
-                aantalPerTeam[lid.nhsbTeam]++;
-                lidInLijst = lidInLijst || leden === lid.nhsbTeam;
-            }
-            if (lid.intern1 !== null &&  lid.intern1) {
-                aantalPerTeam[lid.intern1]++;
-                lidInLijst = lidInLijst || leden === lid.intern1;
-            }
-            if (lid.intern2 !== null &&  lid.intern2) {
-                aantalPerTeam[lid.intern2]++;
-                lidInLijst = lidInLijst || leden === lid.intern2;
-            }
-            if (lid.intern3 !== null &&  lid.intern3) {
-                aantalPerTeam[lid.intern3]++;
-                lidInLijst = lidInLijst || leden === lid.intern3;
-            }
-            if (lid.intern4 !== null &&  lid.intern4) {
-                aantalPerTeam[lid.intern4]++;
-                lidInLijst = lidInLijst || leden === lid.intern4;
-            }
-            if (lid.intern5 !== null &&  lid.intern5) {
-                aantalPerTeam[lid.intern5]++;
-                lidInLijst = lidInLijst || leden === lid.intern5;
-            }
-            if (lidInLijst) {
-                const link = html.naarPagina(`lid.html?lid=${knsbNummer}`, lid.naam);
-                html.verwerkt(link,knsbNummer === lidNummer);
-                lijst.append(html.rij(
-                    link,
-                    knsbNummer > 1000000 ? knsbNummer : "",
-                    lid.knsbRating === null ? "" : lid.knsbRating,
-                    lid.interneRating === null ? "" : lid.interneRating === lid.knsbRating ? html.ZELFDE : lid.interneRating,
-                    lid.knsbTeam === null ? "" : lid.knsbTeam,
-                    lid.nhsbTeam === null ? "" : lid.nhsbTeam,
-                    lid.intern1 === null ? "" : [lid.intern1, lid.intern2, lid.intern3, lid.intern4, lid.intern5].join(", "),
-                    lid.mutatieRechten === null ? "" : db.gebruikerFunctie(lid),
-                    "TODO"
-                ));
-            }
+            const naam = html.naarPagina(`lid.html?lid=${knsbNummer}`, lid.naam);
+            html.verwerkt(naam,knsbNummer === lidNummer);
+            lijst.append(html.rij(
+                naam,
+                knsbNummer > 1000000 ? knsbNummer : "",
+                lid.knsbRating || "",
+                lid.knsbTeam || "",
+                lid.nhsbTeam || "",
+                `${lid.interneRol || ""}, ${lid.knsbRol || ""}, ${lid.nhsbRol || ""}, ${lid.bestuurRol || ""}`
+                + `, ${lid.mutatieRechten || ""}`, // TODO vervangen door "heeft uuid"
+                lid.datum ? zyq.datumLeesbaar(lid) : ""));
         }
     }
-    competities.append(html.rij("gebruikers van 0-0-0", "", aantalGebruikers));
-    competities.append(html.rij("----- competitie of team toevoegen -----", "")); // TODO naar competitie.html
-    for (const team of teams) {
-        if (db.isCompetitie(team) || db.isTeam(team)) {
-            const link = html.naarPagina(
-                `bestuur.html?leden=${team.teamCode === leden ? "alle": team.teamCode}`,
-                db.teamVoluit(team.teamCode));
-            html.verwerkt(link,team.teamCode === leden);
-            competities.append(html.rij(link, team.teamCode, aantalPerTeam[team.teamCode]));
-        }
-    }
+    aantallen.append(html.rij(personen.length - 11, "personen in 0-0-0")); // aantal personen zonder onbekend en 10 x niemand
+    aantallen.append(html.rij(aantalGebruikers, "gebruikers van 0-0-0"));
+    aantallen.append(html.rij(aantalLeden, "leden"));
+    aantallen.append(html.rij(aantalNietKnsb, "niet lid van KNSB"));
 }
 
 async function alleRatinglijsten(lijst) {

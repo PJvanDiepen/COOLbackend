@@ -251,32 +251,32 @@ Frontend: o_o_o.js
 
     Frontend: bestuur.js
    */
-    url.get("/:club/:seizoen/personenX", async function (ctx) {
+    url.get("/:club/:seizoen/personen", async function (ctx) {
         ctx.body = await Persoon.query()
             .with("interne", function (qb) {
                 qb.from("speler")
-                    .select("knsbNummer", "knsbRating as rating", "rol as interneRol")
+                    .select("knsbNummer", "knsbRating", "rol as interneRol")
                     .where("clubCode", ctx.params.club)
                     .where("seizoen", ctx.params.seizoen)
                     .where("teamCode", db.INTERNE_COMPETITIE);
             })
             .with("knsb", function (qb) {
                 qb.from("speler")
-                    .select("knsbNummer", "teamCode as KNSB", "rol as knsbRol")
+                    .select("knsbNummer", "teamCode as knsbTeam", "rol as knsbRol")
                     .where("clubCode", ctx.params.club)
                     .where("seizoen", ctx.params.seizoen)
                     .whereRaw('?? REGEXP ?', ['teamCode', '^[0-9]+$']);
             })
             .with("nhsb", function (qb) {
                 qb.from("speler")
-                    .select("knsbNummer", "teamCode as NHSB", "rol as nhsbRol")
+                    .select("knsbNummer", "teamCode as nhsbTeam", "rol as nhsbRol")
                     .where("clubCode", ctx.params.club)
                     .where("seizoen", ctx.params.seizoen)
                     .where(fn("substring", ref("teamCode"), 1, 1),"n");
             })
             .with("rol", function (qb) {
                 qb.from("speler")
-                    .select("knsbNummer", "rol as bestuur")
+                    .select("knsbNummer", "rol as bestuurRol")
                     .where("clubCode", ctx.params.club)
                     .where("seizoen", ctx.params.seizoen)
                     .where("teamCode", "rol");
@@ -284,19 +284,19 @@ Frontend: o_o_o.js
             .with("laatste", function (qb) {
                 qb.from("uitslag")
                     .select("knsbNummer")
-                    .max("datum as uitslagDatum") // max(datum) heeft een naam nodig!
+                    .max("datum as datum") // max(datum) heeft een naam nodig!
                     .where("clubCode", ctx.params.club)
                     .whereNotIn("resultaten", ["", "a", "o"])
                     .groupBy("knsbNummer")
             })
             .select(
                 "persoon.*",
-                "interne.rating", "interne.interneRol",
-                "knsb.KNSB", "knsb.knsbRol",
-                "nhsb.NHSB", "nhsb.nhsbRol",
-                "rol.bestuur",
+                "interne.knsbRating", "interne.interneRol",
+                "knsb.knsbTeam", "knsb.knsbRol",
+                "nhsb.nhsbTeam", "nhsb.nhsbRol",
+                "rol.bestuurRol",
                 "gebruiker.mutatieRechten",
-                "laatste.uitslagDatum"
+                "laatste.datum"
             )
             .from("persoon")
             .leftJoin("interne", "interne.knsbNummer", "persoon.knsbNummer")
@@ -306,32 +306,6 @@ Frontend: o_o_o.js
             .leftJoin("laatste", "laatste.knsbNummer", "persoon.knsbNummer")
             .leftJoin("gebruiker", "gebruiker.knsbNummer", "persoon.knsbNummer")
             .orderBy("persoon.naam");
-    });
-
-    url.get("/:club/:seizoen/personen", async function (ctx) {
-        ctx.body = await Persoon.query()
-            .with("s", function (qb) {
-                qb.from("speler")
-                    .where("speler.clubCode", ctx.params.club)
-                    .where("speler.seizoen", ctx.params.seizoen)
-            })
-            .select("persoon.naam",
-                "persoon.knsbNummer",
-                "s.nhsbTeam",
-                "s.knsbTeam",
-                "s.knsbRating",
-                "s.datum",
-                "s.interneRating",
-                "s.intern1",
-                "s.intern2",
-                "s.intern3",
-                "s.intern4",
-                "s.intern5",
-                "gebruiker.mutatieRechten",
-                "gebruiker.datumEmail")
-            .leftJoin("s", "persoon.knsbNummer", "s.knsbNummer")
-            .leftJoin("gebruiker", "persoon.knsbNummer", "gebruiker.knsbNummer")
-            .orderBy("naam");
     });
 
     /*
